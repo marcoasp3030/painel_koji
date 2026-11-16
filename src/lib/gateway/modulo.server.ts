@@ -186,6 +186,16 @@ const REGRAS: Regra[] = [
     papeis: SUP,
     corpo: soChaves(["identificador", "canal_id", "mensagem"], "Campos do documento inválidos."),
   },
+  // IMG-BV: imagem de boas-vindas (supervisor lê; gestor grava/remove).
+  { metodo: "GET", caminho: ["agentes", "*", "imagem-boas-vindas"], papeis: SUP },
+  { metodo: "GET", caminho: ["agentes", "*", "imagem-boas-vindas", "arquivo"], papeis: SUP },
+  {
+    metodo: "PUT",
+    caminho: ["agentes", "*", "imagem-boas-vindas"],
+    papeis: GEST,
+    corpo: soChaves(["conteudo"], "Campos da imagem inválidos."),
+  },
+  { metodo: "DELETE", caminho: ["agentes", "*", "imagem-boas-vindas"], papeis: GEST },
   // Canais: gestor cria/altera (META1-a inclui tipo meta); leitura ampla.
   { metodo: "GET", caminho: ["canais"], papeis: GEST },
   // A conversa precisa do canal para saber se o agente é de teste. Não é a tela de canais.

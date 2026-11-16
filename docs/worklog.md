@@ -1,3 +1,21 @@
+## [2026-11-15 22:55] — IMG-BV: imagem de boas-vindas no painel
+- **Autor:** Auto
+- **Objetivo:** Cartão na aba Comportamento do agente + marca no histórico.
+- **Arquivos alterados:**
+ - `src/lib/imagem-boas-vindas.ts` + `.test.ts` — validação, base64, erros 400/413, histórico
+ - `src/lib/gateway-imagem-boas-vindas.functions.ts` — GET/PUT/DELETE + arquivo (prévia)
+ - `src/lib/gateway/modulo.server.ts` + `modulo.test.ts` — rotas SUP/GEST
+ - `src/components/luxtia/agente/ImagemBoasVindas.tsx` + `Comportamento.tsx` — cartão
+ - `src/components/luxtia/Conversas.tsx` + `tipos.ts` — ícone/rótulo no balão
+ - `gateway/app/canais/rotas.py` — mensagens devolvem `meta.imagem_boas_vindas`
+ - `instrucoes.md`, `README.md`, `docs/worklog.md`
+- **Resumo das mudanças:** Prévia pelo servidor; gestor envia/remove; supervisor só lê; histórico marca boas-vindas.
+- **Decisões e justificativas:** Mesmo padrão de download `arquivo: true` dos anexos. Gateway IMG-BV ainda sem commit; listagem de mensagens ajustada para o selo no painel.
+- **Comandos executados:** bun test imagem-boas-vindas + modulo → 47 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar painel (+ gateway IMG-BV quando for commitado)
+- **Próximos passos:** smoke no agente → Comportamento → Enviar imagem
+
 ## [2026-11-15 22:25] — Publicação CANAL-EDITAR no painel
 - **Autor:** Auto
 - **Objetivo:** Publicar CANAL-EDITAR (pedido “pode publicar”).

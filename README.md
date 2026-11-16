@@ -157,6 +157,10 @@ Tela cheia, com os avisos à esquerda e o editor à direita. O interruptor da li
 
 `/ia/operacao`, para supervisor, gestor e plataforma, ocupa a altura da janela e mostra a fila de agora, os pedidos aguardando, a espera na fila, o tempo de resposta, a tabela por atendente e a lista "Fila agora", que abre a conversa em um clique. O período é de 24 horas, 7 ou 30 dias, e os dados atualizam a cada 15 segundos. Os tempos só existem a partir da publicação da migração 058 do gateway; antes dela não se guardava quem respondeu nem quanto a conversa esperou. Tempo de resposta vai da fala do cliente até a mensagem da pessoa logo depois.
 
+## Imagem de boas-vindas
+
+Na página do agente → Comportamento, gestor e plataforma enviam JPG/PNG (até 2 MB) que vai no topo da primeira resposta de cada atendimento no WhatsApp. Supervisor só vê a prévia. Contrato: `gateway/docs/ESPEC_IMG_BV.md`.
+
 ## Comportamento do agente
 
 A tela ocupa a área inteira: barra única com escopo, situação e ações do rascunho, seções à esquerda com sinal de alteração ou erro e busca por campo. Um erro ou bloqueio leva direto ao campo. As seções do perfil são só da tela: campo novo do gateway sem assunto aparece em Identidade.

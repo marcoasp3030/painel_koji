@@ -84,6 +84,10 @@ const ROTAS_DO_TENANT: Op[] = [
   ["POST", ["agentes", "ag_1", "simular"], {}],
   ["GET", ["agentes", "ag_1", "capacidades"]],
   ["POST", ["agentes", "ag_1", "simular-documento"], { identificador: "teste" }],
+  ["GET", ["agentes", "ag_1", "imagem-boas-vindas"]],
+  ["GET", ["agentes", "ag_1", "imagem-boas-vindas", "arquivo"]],
+  ["PUT", ["agentes", "ag_1", "imagem-boas-vindas"], { conteudo: "QUJD" }],
+  ["DELETE", ["agentes", "ag_1", "imagem-boas-vindas"]],
   ["GET", ["canais"]],
   ["POST", ["canais"], {}],
   ["PATCH", ["canais", "can_1"], { ativo: true }],
@@ -321,6 +325,10 @@ describe("papéis", () => {
         ["agentes", "ag_1", "simular-documento"],
         { identificador: "teste", canal_id: "can_1", mensagem: "segue o boleto" },
       ],
+      ["GET", ["agentes", "ag_1", "imagem-boas-vindas"]],
+      ["GET", ["agentes", "ag_1", "imagem-boas-vindas", "arquivo"]],
+      ["PUT", ["agentes", "ag_1", "imagem-boas-vindas"], { conteudo: "iVBORw0KGgo=" }],
+      ["DELETE", ["agentes", "ag_1", "imagem-boas-vindas"]],
       ["GET", ["canais"]],
       ["GET", ["canais", "can_1"]],
       ["GET", ["canais", "can_1", "meta"]],
@@ -416,6 +424,9 @@ describe("papéis", () => {
       ["POST", ["agentes", "ag_1", "simular"], {}],
       ["GET", ["agentes", "ag_1", "capacidades"]],
       ["POST", ["agentes", "ag_1", "simular-documento"], { identificador: "teste" }],
+      ["GET", ["agentes", "ag_1", "imagem-boas-vindas"]],
+      ["PUT", ["agentes", "ag_1", "imagem-boas-vindas"], { conteudo: "QUJD" }],
+      ["DELETE", ["agentes", "ag_1", "imagem-boas-vindas"]],
       ["GET", ["agentes"]],
       ["POST", ["unidades"], { nome: "Loja" }],
       ["POST", ["canais"], {}],
@@ -892,6 +903,19 @@ describe("rotas do atendimento alcançam quem atende", () => {
       AcessoNegado,
     );
     expect(() => autorizar("funcionario", "GET", ["lotes"])).toThrow(AcessoNegado);
+  });
+
+  test("IMG-BV: supervisor lê; gestor grava e remove; funcionário não", () => {
+    autorizar("supervisor", "GET", ["agentes", "ag_1", "imagem-boas-vindas"]);
+    autorizar("supervisor", "GET", ["agentes", "ag_1", "imagem-boas-vindas", "arquivo"]);
+    autorizar("gestor", "PUT", ["agentes", "ag_1", "imagem-boas-vindas"], { conteudo: "QUJD" });
+    autorizar("gestor", "DELETE", ["agentes", "ag_1", "imagem-boas-vindas"]);
+    expect(() =>
+      autorizar("supervisor", "PUT", ["agentes", "ag_1", "imagem-boas-vindas"], { conteudo: "x" }),
+    ).toThrow(AcessoNegado);
+    expect(() => autorizar("funcionario", "GET", ["agentes", "ag_1", "imagem-boas-vindas"])).toThrow(
+      AcessoNegado,
+    );
   });
 
   test("canal Meta: gestor cria e confere; supervisor não", () => {

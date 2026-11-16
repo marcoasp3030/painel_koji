@@ -106,6 +106,7 @@ import {
   CalendarClock,
   Clock,
   FileText,
+  ImageIcon,
   Lock,
   PanelRight,
   Paperclip,
@@ -121,6 +122,10 @@ import {
 } from "lucide-react";
 import type { CanalGateway } from "@/lib/gateway/tipos";
 import { ORIGEM_MENSAGEM } from "@/lib/gateway/vocabulario";
+import {
+  mensagemTemImagemBoasVindas,
+  ROTULO_IMAGEM_BOAS_VINDAS,
+} from "@/lib/imagem-boas-vindas";
 import { marcaStatusProvedor } from "@/lib/meta";
 
 const TOM_ESTADO: Record<EstadoConversa, string> = {
@@ -2177,7 +2182,18 @@ function Atendimento({
                           <span className="min-w-0 truncate">{m.arquivo}</span>
                         </p>
                       ) : null}
-                      {humano && m.arquivo && !legendaDoArquivo(m.conteudo) ? null : (
+                      {mensagemTemImagemBoasVindas(m) ? (
+                        <p
+                          className={`flex min-w-0 items-center gap-1.5 text-xs font-medium ${
+                            saida && !humano ? "text-purple-100" : "text-ink-500"
+                          }`}
+                        >
+                          <ImageIcon className="size-3.5 shrink-0" aria-hidden />
+                          <span className="min-w-0 truncate">{ROTULO_IMAGEM_BOAS_VINDAS}</span>
+                        </p>
+                      ) : null}
+                      {humano && m.arquivo && !legendaDoArquivo(m.conteudo) ? null : m.conteudo ===
+                        "[imagem de boas-vindas]" ? null : (
                         <p className="whitespace-pre-wrap break-words text-sm leading-snug">
                           {(humano && m.arquivo ? legendaDoArquivo(m.conteudo) : m.conteudo) ??
                             "Mensagem sem texto"}

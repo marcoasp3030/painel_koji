@@ -151,6 +151,9 @@ export type MensagemGateway = {
   /** META1-a: situação na Meta (enviada, entregue, lida, falhou). */
   status_provedor?: string | null;
   status_provedor_em?: string | null;
+  /** IMG-BV: primeira resposta com imagem de boas-vindas. */
+  meta?: { imagem_boas_vindas?: boolean } | null;
+  imagem_boas_vindas?: boolean | null;
 };
 
 export type ResultadoSimulacao = {

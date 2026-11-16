@@ -12,6 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { peloMenos } from "@/lib/acesso/papeis";
+import { ImagemBoasVindas } from "@/components/luxtia/agente/ImagemBoasVindas";
 import { salvarComportamento } from "@/lib/gateway-agentes.functions";
 import { problemaPiloto } from "@/lib/gateway/agentes";
 import { diferencas, paraTexto, valoresIniciais, type Formulario } from "@/lib/gateway/formulario";
@@ -177,6 +178,8 @@ export function Comportamento({ ctx, agente }: { ctx: ContextoGateway; agente: A
           </Button>
         </Cartao>
       ) : null}
+
+      <ImagemBoasVindas ctx={ctx} agenteId={agente.id} />
 
       {plataforma ? <Secao titulo="Identificação">{campoTexto({ campo: "nome" })}</Secao> : null}
 

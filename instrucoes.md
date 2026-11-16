@@ -1,3 +1,12 @@
+## IMG-BV: imagem de boas-vindas do agente (16/11/2026)
+
+- Na página do agente → Comportamento: cartão **Imagem de boas-vindas** (supervisor vê prévia; gestor+ envia/remove).
+- Prévia via `GET …/imagem-boas-vindas/arquivo` no servidor (base64); nunca expõe a chave no navegador.
+- Enviar: JPG/PNG até 2 MB (checagem no navegador); PUT `{conteudo}` base64 sem prefixo. Remover com confirmação.
+- Erros: 400 formato → “Use uma imagem JPG ou PNG.”; 413 → “A imagem pode ter até 2 MB.”
+- Histórico: `meta.imagem_boas_vindas` (ou balão `[imagem de boas-vindas]`) mostra ícone + rótulo.
+- Testes: `imagem-boas-vindas.test.ts` + regra GEST/SUP em `modulo.test.ts`.
+
 ## CANAL-EDITAR: editar nome e agente (15/11/2026)
 
 - Em Canais, gestor+ tem botão **Editar** por canal: diálogo com Nome (1–200) e “Agente que responde” (select dos agentes já carregados).
