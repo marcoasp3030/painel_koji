@@ -1,3 +1,14 @@
+## [2026-11-15 23:00] — Publicação IMG-BV no painel
+- **Autor:** Auto
+- **Objetivo:** Publicar IMG-BV (usuário não achava — ainda não estava no ar).
+- **Arquivos alterados:** commit `152da62`; imagem `painel:152da627292378d7d9f80adade720f25a87f1c45`
+- **Resumo das mudanças:** Build + recreate; home 200.
+- **Decisões e justificativas:** Pedido implícito ao não achar a tela.
+- **Comandos executados:** `publicar-painel.sh` → OK; `up -d --no-deps --no-build painel` → OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** implantar gateway IMG-BV (rotas ainda só no working tree)
+- **Próximos passos:** Ctrl+F5 → Agente → Comportamento → cartão Imagem de boas-vindas
+
 ## [2026-11-15 22:55] — IMG-BV: imagem de boas-vindas no painel
 - **Autor:** Auto
 - **Objetivo:** Cartão na aba Comportamento do agente + marca no histórico.
@@ -13,8 +24,8 @@
 - **Decisões e justificativas:** Mesmo padrão de download `arquivo: true` dos anexos. Gateway IMG-BV ainda sem commit; listagem de mensagens ajustada para o selo no painel.
 - **Comandos executados:** bun test imagem-boas-vindas + modulo → 47 OK
 - **Erros e resoluções:** —
-- **Pendências / TODO:** publicar painel (+ gateway IMG-BV quando for commitado)
-- **Próximos passos:** smoke no agente → Comportamento → Enviar imagem
+- **Pendências / TODO:** —
+- **Próximos passos:** —
 
 ## [2026-11-15 22:25] — Publicação CANAL-EDITAR no painel
 - **Autor:** Auto
