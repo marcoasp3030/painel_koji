@@ -191,7 +191,7 @@ O cliente abre `/cardapio#<token>`, sem login, monta o pedido e envia. O link é
 
 ## Excluir canal
 
-Em Canais, o admin da plataforma pode excluir um canal **desativado**, digitando o nome para confirmar. Apaga o histórico das conversas desse canal; os pedidos ficam sem dados pessoais. Contrato: `gateway/docs/ESPEC_CANAL_EXC.md`.
+Em Canais, gestor e plataforma podem **Editar** nome e agente que responde (PATCH; vale a partir da próxima mensagem). O admin da plataforma pode excluir um canal **desativado**, digitando o nome para confirmar. Apaga o histórico das conversas desse canal; os pedidos ficam sem dados pessoais. Contrato: `gateway/docs/ESPEC_CANAL_EXC.md`.
 
 ## Aparência do cardápio
 

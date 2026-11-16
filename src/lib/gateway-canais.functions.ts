@@ -85,8 +85,13 @@ export const alterarCanal = createServerFn({ method: "POST" })
       .object({
         empresa,
         canal: idRecurso,
+        // CANAL-EDITAR: nome e/ou agente_id; ativo continua no interruptor da lista.
         dados: z
-          .object({ ativo: z.boolean(), nome: z.string().trim().min(1).max(200) })
+          .object({
+            ativo: z.boolean(),
+            nome: z.string().trim().min(1).max(200),
+            agente_id: z.string().min(1).max(100),
+          })
           .partial()
           .strict(),
       })
@@ -96,10 +101,29 @@ export const alterarCanal = createServerFn({ method: "POST" })
     const g = await import("./gateway/painel.server");
     return g.executar(context, async (sessao) => {
       const t = await sessao.tenant(data.empresa);
-      const { dados } = await t.chamar<CanalGateway>("PATCH", ["canais", data.canal], {
-        corpo: data.dados,
-      });
-      return dados;
+      try {
+        const { dados } = await t.chamar<CanalGateway>("PATCH", ["canais", data.canal], {
+          corpo: data.dados,
+        });
+        return dados;
+      } catch (e) {
+        const { GatewayErro, mensagemParaUsuario } = await import("./gateway/erros");
+        const { mensagemErroEditarCanal } = await import("./canal-editar");
+        if (e instanceof GatewayErro) {
+          // CANAL-EDITAR: 404/400 só no fluxo nome/agente; ativo usa mensagem padrão.
+          const edicao = "nome" in data.dados || "agente_id" in data.dados;
+          throw new Error(
+            (edicao
+              ? mensagemErroEditarCanal({
+                  mensagem: e.message,
+                  status: e.status,
+                  detalhes: e.detalhes,
+                })
+              : null) || mensagemParaUsuario(e),
+          );
+        }
+        throw e;
+      }
     });
   });
 

@@ -1,3 +1,11 @@
+## CANAL-EDITAR: editar nome e agente (15/11/2026)
+
+- Em Canais, gestor+ tem botão **Editar** por canal: diálogo com Nome (1–200) e “Agente que responde” (select dos agentes já carregados).
+- PATCH só com campos alterados (`nome?`, `agente_id?`); tipo e credenciais fora do diálogo.
+- Canal Ativo + troca de agente: aviso de que conversas passam a ser respondidas pelo novo agente a partir da próxima mensagem.
+- Erros: 404 → “Agente não encontrado”; 400 → mensagem do campo.
+- Testes: `canal-editar.test.ts`.
+
 ## 99FOOD1-b: pedidos e Visão de vendas (15/11/2026)
 
 - Credenciais: campo **Ambiente** (Teste / Produção) no PUT (`ambiente`: `teste`|`producao`); GET mostra ambiente atual.

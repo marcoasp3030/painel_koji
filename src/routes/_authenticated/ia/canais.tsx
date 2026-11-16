@@ -1,12 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { CheckCircle2, Plus, RotateCw, Trash2 } from "lucide-react";
+import { CheckCircle2, Pencil, Plus, RotateCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   Etiqueta,
   PaginaGateway,
+  RotuloCampo,
   SegredoUmaVez,
   Vazio,
   dataHora,
@@ -25,9 +26,28 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { peloMenos } from "@/lib/acesso/papeis";
+import {
+  avisoTrocaAgenteCanal,
+  dadosPatchCanal,
+  textoRespondeCanal,
+} from "@/lib/canal-editar";
 import {
   confirmacaoExcluirCanalConfere,
   DICA_CANAL_ATIVO,
@@ -55,7 +75,7 @@ import {
 } from "@/lib/meta";
 import { NovoCanal } from "@/components/luxtia/NovoCanal";
 import type { CanalGateway, WebhookUazapi } from "@/lib/gateway/tipos";
-import { PUBLICO_CANAL, TIPO_CANAL } from "@/lib/gateway/vocabulario";
+import { CAMPO_CANAL, PUBLICO_CANAL, TIPO_CANAL } from "@/lib/gateway/vocabulario";
 
 export const Route = createFileRoute("/_authenticated/ia/canais")({
   head: () => ({ meta: [{ title: "Canais | Luxbrain" }] }),
@@ -80,6 +100,7 @@ function Canais({ ctx }: { ctx: ContextoGateway }) {
   const plataforma = podeExibirExcluirCanal(ctx.papel);
   const podeCriar = peloMenos(ctx.papel, "gestor");
   const [criando, setCriando] = useState(false);
+  const [editando, setEditando] = useState<CanalGateway | null>(null);
   const [excluindo, setExcluindo] = useState<CanalGateway | null>(null);
   const [nomeConfirmacao, setNomeConfirmacao] = useState("");
   // URL com segredo: só em memória, até o usuário fechar o aviso (não vale para meta).
@@ -111,6 +132,17 @@ function Canais({ ctx }: { ctx: ContextoGateway }) {
       alterar({ data: { empresa: ctx.empresa, canal: c.id, dados: { ativo: !c.ativo } } }),
     onSuccess: (c) => {
       toast.success(c.ativo ? "Canal ativado." : "Canal desativado.");
+      void recarregar();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  const editar = useMutation({
+    mutationFn: (args: { canal: string; dados: { nome?: string; agente_id?: string } }) =>
+      alterar({ data: { empresa: ctx.empresa, canal: args.canal, dados: args.dados } }),
+    onSuccess: () => {
+      toast.success("Canal atualizado.");
+      setEditando(null);
       void recarregar();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -249,7 +281,8 @@ function Canais({ ctx }: { ctx: ContextoGateway }) {
                     ) : null}
                   </div>
                   <p className="mt-1 text-xs text-ink-500">
-                    Responde: {nomeAgente(c.agente_id)} · <span className="font-mono">{c.id}</span>
+                    {textoRespondeCanal(nomeAgente(c.agente_id))} ·{" "}
+                    <span className="font-mono">{c.id}</span>
                     {c.ultimo_evento_em ? ` · última mensagem ${dataHora(c.ultimo_evento_em)}` : ""}
                   </p>
                   {c.tipo === "meta" ? (
@@ -349,6 +382,16 @@ function Canais({ ctx }: { ctx: ContextoGateway }) {
                       {c.ativo ? "Ativo" : "Inativo"}
                     </label>
                   ) : null}
+                  {podeCriar ? (
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setEditando(c)}
+                      aria-label={`Editar canal ${c.nome}`}
+                    >
+                      <Pencil className="size-4" aria-hidden /> Editar
+                    </Button>
+                  ) : null}
                   {c.tipo === "meta" && podeCriar ? (
                     <Button
                       variant="outline"
@@ -421,6 +464,16 @@ function Canais({ ctx }: { ctx: ContextoGateway }) {
           </ul>
         )}
       </Cartao>
+
+      {podeCriar && editando ? (
+        <EditarCanal
+          canal={editando}
+          agentes={agentes.data?.itens ?? []}
+          salvando={editar.isPending}
+          onFechar={() => setEditando(null)}
+          onSalvar={(dados) => editar.mutate({ canal: editando.id, dados })}
+        />
+      ) : null}
 
       {podeCriar ? (
         <NovoCanal
@@ -511,5 +564,120 @@ function Canais({ ctx }: { ctx: ContextoGateway }) {
         </AlertDialogContent>
       </AlertDialog>
     </>
+  );
+}
+
+/** CANAL-EDITAR: nome + agente; sem tipo nem credenciais. */
+function EditarCanal({
+  canal,
+  agentes,
+  salvando,
+  onFechar,
+  onSalvar,
+}: {
+  canal: CanalGateway;
+  agentes: { id: string; nome: string }[];
+  salvando: boolean;
+  onFechar: () => void;
+  onSalvar: (dados: { nome?: string; agente_id?: string }) => void;
+}) {
+  const [nome, setNome] = useState(canal.nome);
+  const [agenteId, setAgenteId] = useState(canal.agente_id ?? "");
+
+  useEffect(() => {
+    setNome(canal.nome);
+    setAgenteId(canal.agente_id ?? "");
+  }, [canal.id, canal.nome, canal.agente_id]);
+
+  const nomeNovoAgente = agentes.find((a) => a.id === agenteId)?.nome ?? "";
+  const aviso =
+    agenteId && agenteId !== (canal.agente_id ?? "")
+      ? avisoTrocaAgenteCanal(canal.ativo, nomeNovoAgente)
+      : null;
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(a) => {
+        if (!a && !salvando) onFechar();
+      }}
+    >
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>Editar canal</DialogTitle>
+          <DialogDescription>
+            Altere o nome ou o agente que responde. O tipo do canal não muda.
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          className="space-y-4"
+          autoComplete="off"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const n = nome.trim();
+            if (n.length < 1 || n.length > 200) {
+              toast.error("Informe um nome de 1 a 200 caracteres.");
+              return;
+            }
+            if (!agenteId) {
+              toast.error("Escolha o agente que responde.");
+              return;
+            }
+            const dados = dadosPatchCanal({
+              nomeAtual: canal.nome,
+              agenteAtual: canal.agente_id,
+              nome: n,
+              agente_id: agenteId,
+            });
+            if (!dados) {
+              onFechar();
+              return;
+            }
+            onSalvar(dados);
+          }}
+        >
+          <div className="space-y-2">
+            <RotuloCampo htmlFor="ed-cn-nome" campo={CAMPO_CANAL.nome} />
+            <Input
+              id="ed-cn-nome"
+              value={nome}
+              required
+              minLength={1}
+              maxLength={200}
+              disabled={salvando}
+              onChange={(e) => setNome(e.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <RotuloCampo htmlFor="ed-cn-agente" campo={CAMPO_CANAL.agente} />
+            <Select value={agenteId} onValueChange={setAgenteId} disabled={salvando}>
+              <SelectTrigger id="ed-cn-agente">
+                <SelectValue placeholder="Escolha o agente" />
+              </SelectTrigger>
+              <SelectContent>
+                {agentes.map((a) => (
+                  <SelectItem key={a.id} value={a.id}>
+                    {a.nome}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          {aviso ? (
+            <p className="text-sm text-ink-700" role="status">
+              {aviso}
+            </p>
+          ) : null}
+          <div className="flex justify-end gap-2">
+            <Button type="button" variant="outline" disabled={salvando} onClick={onFechar}>
+              Cancelar
+            </Button>
+            <Button type="submit" disabled={salvando}>
+              {salvando ? "Salvando…" : "Salvar"}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
   );
 }

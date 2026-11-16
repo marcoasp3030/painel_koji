@@ -1,3 +1,18 @@
+## [2026-11-15 22:20] — CANAL-EDITAR: botão Editar nos canais
+- **Autor:** Auto
+- **Objetivo:** Trocar nome e agente que responde via PATCH (gestor+).
+- **Arquivos alterados:**
+ - `src/lib/canal-editar.ts` + `.test.ts` — patch parcial, aviso ativo, erros 404/400, texto Responde
+ - `src/lib/gateway-canais.functions.ts` — `agente_id` no schema de `alterarCanal` + mapeamento de erros
+ - `src/routes/_authenticated/ia/canais.tsx` — botão Editar + diálogo (sem tipo/credenciais)
+ - `instrucoes.md`, `README.md`, `docs/worklog.md`
+- **Resumo das mudanças:** Diálogo envia só campos alterados; aviso se canal Ativo e agente muda; lista mostra “Responde: …”.
+- **Decisões e justificativas:** Gateway já aceita PATCH; painel só UI + schema. Erros CANAL-EDITAR só quando o patch traz nome/agente_id (ativo continua com mensagem padrão).
+- **Comandos executados:** `bun test src/lib/canal-editar.test.ts` → 4 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar painel
+- **Próximos passos:** smoke: Editar → troca agente → lista “Responde: <novo>”
+
 ## [2026-11-15 20:12] — Publicação CARD-LINK2 no painel
 - **Autor:** Auto
 - **Objetivo:** Aplicar CARD-LINK2 (pedido explícito “aplique”).
