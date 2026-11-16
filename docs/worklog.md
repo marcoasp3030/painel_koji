@@ -1,3 +1,14 @@
+## [2026-11-16 12:05] — Publicação PED-EXC no painel
+- **Autor:** Auto
+- **Objetivo:** Publicar PED-EXC (pedido “pode publicar”).
+- **Arquivos alterados:** commit `8e8ccf3`; imagem `painel:8e8ccf3c30b2de826d0303edb218c8c790d8a03a`
+- **Resumo das mudanças:** Build + recreate; home 200.
+- **Decisões e justificativas:** Publicação pedida pelo usuário.
+- **Comandos executados:** `publicar-painel.sh` → OK; `up -d --no-deps --no-build painel` → OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** gateway PED-EXC ainda só no working tree (exclusao.py fora do container)
+- **Próximos passos:** implantar gateway PED-EXC para o botão funcionar de ponta a ponta
+
 ## [2026-11-16 12:00] — PED-EXC: botão Excluir pedido
 - **Autor:** Auto
 - **Objetivo:** Excluir pedido (sistema/iFood/99Food) com motivo; supervisor+.
@@ -12,8 +23,8 @@
 - **Decisões e justificativas:** Componente compartilhado; motivo normalizado como no gateway.
 - **Comandos executados:** bun test pedido-excluir + modulo → 49 OK
 - **Erros e resoluções:** —
-- **Pendências / TODO:** publicar painel (+ implantar gateway PED-EXC se ainda não estiver no ar)
-- **Próximos passos:** smoke no detalhe de um pedido
+- **Pendências / TODO:** —
+- **Próximos passos:** —
 
 ## [2026-11-15 23:00] — Publicação IMG-BV no painel
 - **Autor:** Auto
