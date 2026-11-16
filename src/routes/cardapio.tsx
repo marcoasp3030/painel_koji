@@ -1,16 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { CardapioCliente } from "@/components/cardapio/CardapioCliente";
+import { metaCardapioNeutro } from "@/lib/cardapio-previa";
 
-/** Página pública do cliente. O token fica depois do #: não vai ao servidor, a logs nem a outros sites. */
+/**
+ * Links antigos `/cardapio#token`. Head neutro (sem herdar o título Luxbrain da home).
+ * A prévia com nome/logo da empresa fica em `/cardapio/$empresa`.
+ */
 export const Route = createFileRoute("/cardapio")({
   head: () => ({
-    meta: [
-      { title: "Cardápio" },
-      { name: "description", content: "Monte seu pedido." },
-      { name: "robots", content: "noindex, nofollow" },
-      { name: "referrer", content: "no-referrer" },
-      { name: "theme-color", content: "#2e2340" },
-    ],
+    meta: metaCardapioNeutro(),
   }),
   component: CardapioCliente,
 });

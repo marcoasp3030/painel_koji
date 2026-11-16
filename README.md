@@ -199,7 +199,7 @@ Prints com dados fictícios: `docs/prints-arq-fup/` (`tests/visual/arq-fup/captu
 
 ## Cardápio interativo
 
-O cliente abre `/cardapio#<token>`, sem login, monta o pedido e envia. O link é da conversa, vale 24 horas e é consumido no pedido. O gateway confere tudo com as mesmas regras do agente, e a página não recebe telefone, nome nem endereço. O atendente insere o link pelo botão de cardápio na conversa, e o agente recebe `link_cardapio` no pacote. Precisa de `PAINEL_PUBLIC_URL` no gateway. Na entrega, o CEP preenche o endereço pelo gateway (ViaCEP, com BrasilAPI de reserva), e o cliente pode editar e informar número, complemento e referência. Na tela Cardápio, "Ver como cliente" abre uma prévia que não envia pedido.
+O cliente abre `/cardapio/<empresa>#<token>` (ou o formato antigo `/cardapio#<token>`), sem login, monta o pedido e envia. O link é da conversa, vale 24 horas e é consumido no pedido. A prévia do WhatsApp (PREV1) lê o `head` SSR de `/cardapio/<empresa>` (nome e logo da empresa); `/cardapio` sozinho usa título neutro. O gateway confere tudo com as mesmas regras do agente, e a página não recebe telefone, nome nem endereço. O atendente insere o link pelo botão de cardápio na conversa, e o agente recebe `link_cardapio` no pacote. Precisa de `PAINEL_PUBLIC_URL` no gateway. Na entrega, o CEP preenche o endereço pelo gateway (ViaCEP, com BrasilAPI de reserva), e o cliente pode editar e informar número, complemento e referência. Na tela Cardápio, "Ver como cliente" abre uma prévia que não envia pedido. Contrato: `gateway/docs/ESPEC_PREV1.md`.
 
 ## Excluir canal
 

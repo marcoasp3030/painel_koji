@@ -1,3 +1,11 @@
+## PREV1: prévia do link do cardápio (16/11/2026)
+
+- Rota `/cardapio/$empresa`: mesma página do cardápio (token no `#`); `head` SSR via `GET …/api/v1/publico/cardapio/previa/{empresa}` → title/og:title/description/image (URL absoluta do logo) / twitter:card=summary; sem og:site_name Luxbrain.
+- Falha/404 da prévia (gateway ainda não no ar): head neutro “Cardápio digital” / “Veja o cardápio e faça seu pedido.”
+- `/cardapio` (links antigos): mesmo head neutro (não herda o título da home).
+- Logo público: `/api/public/cardapio-imagem/<id>` (sem login).
+- Testes: `cardapio-previa.test.ts`. Publicar painel **antes** do gateway e7cd006.
+
 ## CONV-EXC: excluir conversa (16/11/2026)
 
 - Na conversa aberta, menu de ações (⋯): **Excluir conversa** — só gestor e plataforma (oculto para supervisor/funcionário).

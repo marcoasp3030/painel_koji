@@ -1,3 +1,18 @@
+## [2026-11-16 14:15] — PREV1: prévia OG do cardápio por empresa
+- **Autor:** Auto
+- **Objetivo:** Head SSR em `/cardapio/$empresa` (nome/logo); `/cardapio` neutro; publicar antes do gateway e7cd006.
+- **Arquivos alterados:**
+ - `src/lib/cardapio-previa.ts` + `.test.ts` — fetch prévia, meta OG, URL absoluta do logo
+ - `src/routes/cardapio.$empresa.tsx` — loader SSR + CardapioCliente
+ - `src/routes/cardapio.tsx` — head neutro (sem Luxbrain da home)
+ - `instrucoes.md`, `README.md`, `docs/worklog.md`
+- **Resumo das mudanças:** WhatsApp lê só até `#`; head no servidor. Sem prévia/404 → “Cardápio digital”.
+- **Decisões e justificativas:** `SITE_URL` para og:image absoluto; imagem pública já existia.
+- **Comandos executados:** bun test cardapio-previa → 5 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar painel agora
+- **Próximos passos:** smoke HTML de `/cardapio/bykoji` (neutro até o gateway); depois gateway e7cd006
+
 ## [2026-11-16 13:20] — Publicação CONV-EXC no painel
 - **Autor:** Auto
 - **Objetivo:** Publicar CONV-EXC (pedido “pode publicar”).
