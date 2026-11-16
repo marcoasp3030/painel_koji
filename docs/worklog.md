@@ -1,3 +1,14 @@
+## [2026-11-15 22:25] — Publicação CANAL-EDITAR no painel
+- **Autor:** Auto
+- **Objetivo:** Publicar CANAL-EDITAR (pedido “pode publicar”).
+- **Arquivos alterados:** commit `481dd9b`; imagem `painel:481dd9bedbe02a38d75d0b15dea80bffd1c450ac`
+- **Resumo das mudanças:** Build + recreate; home 200.
+- **Decisões e justificativas:** Publicação pedida pelo usuário.
+- **Comandos executados:** `publicar-painel.sh` → OK; `up -d --no-deps --no-build painel` → OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** Ctrl+F5
+- **Próximos passos:** smoke em Canais → Editar → “Responde: <novo>”
+
 ## [2026-11-15 22:20] — CANAL-EDITAR: botão Editar nos canais
 - **Autor:** Auto
 - **Objetivo:** Trocar nome e agente que responde via PATCH (gestor+).
@@ -10,8 +21,8 @@
 - **Decisões e justificativas:** Gateway já aceita PATCH; painel só UI + schema. Erros CANAL-EDITAR só quando o patch traz nome/agente_id (ativo continua com mensagem padrão).
 - **Comandos executados:** `bun test src/lib/canal-editar.test.ts` → 4 OK
 - **Erros e resoluções:** —
-- **Pendências / TODO:** publicar painel
-- **Próximos passos:** smoke: Editar → troca agente → lista “Responde: <novo>”
+- **Pendências / TODO:** —
+- **Próximos passos:** —
 
 ## [2026-11-15 20:12] — Publicação CARD-LINK2 no painel
 - **Autor:** Auto
