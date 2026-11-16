@@ -266,6 +266,8 @@ const REGRAS: Regra[] = [
     papeis: SUP,
     corpo: soChaves(["para"], "Campos de transferência inválidos."),
   },
+  // CONV-EXC: soft-delete da conversa (gestor+). Sem corpo.
+  { metodo: "POST", caminho: ["conversas", "*", "excluir"], papeis: GEST, corpo: semCorpo },
   // Busca na conversa, envio de arquivo, etiquetas e números da operação.
   { metodo: "GET", caminho: ["conversas", "*", "busca"], papeis: FUNC },
   {

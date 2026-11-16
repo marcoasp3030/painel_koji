@@ -248,6 +248,38 @@ export const atribuirConversa = createServerFn({ method: "POST" })
     });
   });
 
+/** CONV-EXC: soft-delete. Sem corpo; só gestor e plataforma. */
+export const excluirConversa = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) => z.object({ empresa, conversa }).parse(d))
+  .handler(async ({ data, context }) => {
+    const g = await import("./gateway/painel.server");
+    return g.executar(context, async (sessao) => {
+      const t = await sessao.tenant(data.empresa);
+      await (await import("./gateway/ocultos")).exigirConversaVisivel(t, data.conversa);
+      try {
+        const { dados } = await t.chamar<{
+          ok: true;
+          conversa: string;
+          excluida_em: string;
+        }>("POST", ["conversas", data.conversa, "excluir"]);
+        return dados;
+      } catch (e) {
+        const { GatewayErro, mensagemParaUsuario } = await import("./gateway/erros");
+        const { mensagemErroExcluirConversa } = await import("./conversa-excluir");
+        if (e instanceof GatewayErro) {
+          throw new Error(
+            mensagemErroExcluirConversa({
+              mensagem: e.message,
+              status: e.status,
+            }) || mensagemParaUsuario(e),
+          );
+        }
+        throw e;
+      }
+    });
+  });
+
 const atendimentoDaNota = z
   .string()
   .regex(/^at_[a-z0-9]+$/)

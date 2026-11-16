@@ -6,6 +6,7 @@ import {
   reativarOptOut,
 } from "@/lib/gateway-followup.functions";
 import { AtendimentosConversa } from "./AtendimentosConversa";
+import { MenuExcluirConversa } from "./ExcluirConversa";
 import { EtiquetasDaConversa, PONTO_ETIQUETA } from "./EtiquetasConversa";
 import { BlocoFollowUp, SeloOptOut } from "./FollowUpConversa";
 import { BotaoRespostas, useMenuRespostas } from "./RespostasRapidas";
@@ -1950,6 +1951,17 @@ function Atendimento({
             >
               <Search aria-hidden />
             </Button>
+            <MenuExcluirConversa
+              papel={ctx.papel}
+              empresa={ctx.empresa}
+              conversaId={conversa.conversation_id}
+              disabled={acao.isPending}
+              onExcluida={() => {
+                void cache.invalidateQueries({ queryKey: ["conversas", ctx.empresa] });
+                void cache.invalidateQueries({ queryKey: ["conversas-cursor", ctx.empresa] });
+                voltar();
+              }}
+            />
             {!telaLarga ? (
               <Button
                 variant="ghost"

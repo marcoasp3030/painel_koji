@@ -1,3 +1,11 @@
+## CONV-EXC: excluir conversa (16/11/2026)
+
+- Na conversa aberta, menu de ações (⋯): **Excluir conversa** — só gestor e plataforma (oculto para supervisor/funcionário).
+- Confirmação com o aviso de soft-delete e retorno só com mensagens novas se o cliente escrever de novo.
+- Depois: fecha a conversa e invalida lista + contadores/fila.
+- Rota: `POST …/conversas/{c}/excluir` (sem corpo). Gateway `9bc8db2` já implantado.
+- Testes: `conversa-excluir.test.ts` + regra GEST em `modulo.test.ts`.
+
 ## PED-EXC: excluir pedido (16/11/2026)
 
 - No detalhe do pedido (Pedidos, iFood e 99Food): botão **Excluir pedido** (supervisor, gestor, plataforma; oculto para funcionário).

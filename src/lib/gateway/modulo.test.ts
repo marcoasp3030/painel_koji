@@ -141,6 +141,7 @@ const ROTAS_DO_TENANT: Op[] = [
   ["POST", ["pedidos", "59859", "excluir"], { motivo: "duplicado" }],
   ["POST", ["ifood", "pedidos", "ord-1", "excluir"], { motivo: "duplicado" }],
   ["POST", ["99food", "pedidos", "99", "excluir"], { motivo: "duplicado" }],
+  ["POST", ["conversas", "c", "excluir"]],
 ];
 
 let erros: unknown[][] = [];
@@ -370,6 +371,7 @@ describe("papéis", () => {
       ["GET", ["pedidos", "59859"]],
       ["POST", ["pedidos", "59859", "status"], { status: "confirmado" }],
       ["POST", ["pedidos", "59859", "excluir"], { motivo: "duplicado no painel" }],
+      ["POST", ["conversas", "c", "excluir"]],
       ["GET", ["ifood", "lojas"]],
       ["POST", ["ifood", "lojas", "loja-a-1", "conferir"]],
       ["GET", ["ifood", "pedidos"]],
@@ -458,6 +460,7 @@ describe("papéis", () => {
       ["POST", ["pedidos", "59859", "excluir"], { motivo: "teste" }],
       ["POST", ["ifood", "pedidos", "ord-1", "excluir"], { motivo: "teste" }],
       ["POST", ["99food", "pedidos", "99", "excluir"], { motivo: "teste" }],
+      ["POST", ["conversas", "c", "excluir"]],
       ["GET", ["ifood", "financeiro"]],
       ["POST", ["ifood", "financeiro", "atualizar"]],
     ];
@@ -923,6 +926,16 @@ describe("rotas do atendimento alcançam quem atende", () => {
     expect(() =>
       autorizar("funcionario", "POST", ["pedidos", "59859", "excluir"], { motivo: "x" }),
     ).toThrow(AcessoNegado);
+  });
+
+  test("CONV-EXC: gestor exclui conversa; supervisor e funcionário não", () => {
+    autorizar("gestor", "POST", ["conversas", "c", "excluir"]);
+    expect(() => autorizar("supervisor", "POST", ["conversas", "c", "excluir"])).toThrow(
+      AcessoNegado,
+    );
+    expect(() => autorizar("funcionario", "POST", ["conversas", "c", "excluir"])).toThrow(
+      AcessoNegado,
+    );
   });
 
   test("IMG-BV: supervisor lê; gestor grava e remove; funcionário não", () => {

@@ -1,3 +1,20 @@
+## [2026-11-16 13:05] — CONV-EXC: Excluir conversa no menu
+- **Autor:** Auto
+- **Objetivo:** Item “Excluir conversa” (gestor+); gateway 9bc8db2 já no ar.
+- **Arquivos alterados:**
+ - `src/lib/conversa-excluir.ts` + `.test.ts` — papel, aviso, erros 404/403
+ - `src/lib/gateway-conversas.functions.ts` — `excluirConversa` (POST sem corpo)
+ - `src/lib/gateway/modulo.server.ts` + `modulo.test.ts` — rota GEST
+ - `src/components/luxtia/ExcluirConversa.tsx` — menu ⋯ + confirmação
+ - `Conversas.tsx` — fecha conversa e invalida lista/contadores
+ - `instrucoes.md`, `README.md`, `docs/worklog.md`
+- **Resumo das mudanças:** Soft-delete; supervisor/funcionário não veem o item.
+- **Decisões e justificativas:** Menu de ações com DropdownMenu (único item por enquanto).
+- **Comandos executados:** bun test conversa-excluir + modulo → 48 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar painel
+- **Próximos passos:** smoke: ⋯ → Excluir conversa → some da lista
+
 ## [2026-11-16 12:05] — Publicação PED-EXC no painel
 - **Autor:** Auto
 - **Objetivo:** Publicar PED-EXC (pedido “pode publicar”).

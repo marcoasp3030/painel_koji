@@ -157,6 +157,10 @@ Tela cheia, com os avisos à esquerda e o editor à direita. O interruptor da li
 
 `/ia/operacao`, para supervisor, gestor e plataforma, ocupa a altura da janela e mostra a fila de agora, os pedidos aguardando, a espera na fila, o tempo de resposta, a tabela por atendente e a lista "Fila agora", que abre a conversa em um clique. O período é de 24 horas, 7 ou 30 dias, e os dados atualizam a cada 15 segundos. Os tempos só existem a partir da publicação da migração 058 do gateway; antes dela não se guardava quem respondeu nem quanto a conversa esperou. Tempo de resposta vai da fala do cliente até a mensagem da pessoa logo depois.
 
+## Excluir conversa
+
+Na conversa aberta, gestor e plataforma veem **Excluir conversa** no menu de ações. Some da lista com o histórico até ali; se o cliente escrever de novo, volta só com as mensagens novas. Contrato: `gateway/docs/ESPEC_CONV_EXC.md`.
+
 ## Excluir pedido
 
 No detalhe (Pedidos, iFood e 99Food), supervisor, gestor e plataforma veem **Excluir pedido** (motivo obrigatório). O pedido some das listas e da Visão de vendas; no iFood/99Food continua na plataforma. Contrato: `gateway/docs/ESPEC_PED_EXC.md`.
