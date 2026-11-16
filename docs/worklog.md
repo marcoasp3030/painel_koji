@@ -1,3 +1,14 @@
+## [2026-11-16 14:35] — Publicação PREV1 fix (0eab74c)
+- **Autor:** Auto
+- **Objetivo:** Publicar correção do spinner em `/cardapio/$empresa`.
+- **Arquivos alterados:** —
+- **Resumo das mudanças:** Build + recreate; browser: bykoji e /cardapio saem do spinner (link inválido ok); SSR og intacto.
+- **Decisões e justificativas:** Links novos já no ar dependiam disso.
+- **Comandos executados:** `publicar-painel.sh` → OK; recreate → OK; browser smoke → OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** —
+- **Próximos passos:** —
+
 ## [2026-11-16 14:30] — PREV1 fix: createServerFn (spinner eterno)
 - **Autor:** Auto
 - **Objetivo:** `/cardapio/$empresa` não pode ler process.env no cliente (hidratação quebrava).
@@ -8,10 +19,10 @@
  - `src/lib/cardapio-previa.test.ts`, `instrucoes.md`
 - **Resumo das mudanças:** prévia só no servidor; head usa logo_url_absoluta; falha não bloqueia a página.
 - **Decisões e justificativas:** ReferenceError em process.env no browser → CardapioCliente preso no spinner.
-- **Comandos executados:** bun test → (rodando)
+- **Comandos executados:** bun test → 6 OK; publicar 0eab74c → OK
 - **Erros e resoluções:** spinner eterno → createServerFn
-- **Pendências / TODO:** publicar + smoke no browser
-- **Próximos passos:** publicar já (links novos dependem)
+- **Pendências / TODO:** —
+- **Próximos passos:** —
 
 ## [2026-11-16 14:25] — Publicação PREV1 no painel
 - **Autor:** Auto
