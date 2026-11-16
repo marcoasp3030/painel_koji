@@ -5,6 +5,7 @@
 - `/cardapio` (links antigos): mesmo head neutro (não herda o título da home).
 - Logo público: `/api/public/cardapio-imagem/<id>` (sem login).
 - Testes: `cardapio-previa.test.ts`. Publicar painel **antes** do gateway e7cd006.
+- **Correção urgente:** `buscarPreviaCardapio` é `createServerFn` (só servidor); `logo_url_absoluta` já vem no loader; `metaDaPrevia` não lê `process.env` (evita ReferenceError no cliente / spinner eterno).
 
 ## CONV-EXC: excluir conversa (16/11/2026)
 

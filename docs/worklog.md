@@ -1,3 +1,18 @@
+## [2026-11-16 14:30] — PREV1 fix: createServerFn (spinner eterno)
+- **Autor:** Auto
+- **Objetivo:** `/cardapio/$empresa` não pode ler process.env no cliente (hidratação quebrava).
+- **Arquivos alterados:**
+ - `src/lib/cardapio-previa.ts` — meta só com dados do loader; sem process.env
+ - `src/lib/cardapio-previa.functions.ts` — createServerFn + logo_url_absoluta
+ - `src/routes/cardapio.$empresa.tsx` — loader via serverFn; catch → null
+ - `src/lib/cardapio-previa.test.ts`, `instrucoes.md`
+- **Resumo das mudanças:** prévia só no servidor; head usa logo_url_absoluta; falha não bloqueia a página.
+- **Decisões e justificativas:** ReferenceError em process.env no browser → CardapioCliente preso no spinner.
+- **Comandos executados:** bun test → (rodando)
+- **Erros e resoluções:** spinner eterno → createServerFn
+- **Pendências / TODO:** publicar + smoke no browser
+- **Próximos passos:** publicar já (links novos dependem)
+
 ## [2026-11-16 14:25] — Publicação PREV1 no painel
 - **Autor:** Auto
 - **Objetivo:** Publicar painel PREV1 (9c586e9) antes do gateway e7cd006.
