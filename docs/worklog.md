@@ -1,3 +1,20 @@
+## [2026-11-16 12:00] — PED-EXC: botão Excluir pedido
+- **Autor:** Auto
+- **Objetivo:** Excluir pedido (sistema/iFood/99Food) com motivo; supervisor+.
+- **Arquivos alterados:**
+ - `src/lib/pedido-excluir.ts` + `.test.ts` — papel, motivo, avisos, erros 404/400
+ - `src/lib/gateway-pedido-excluir.functions.ts` — 3 POSTs excluir
+ - `src/lib/gateway/modulo.server.ts` + `modulo.test.ts` — rotas SUP
+ - `src/components/luxtia/ExcluirPedido.tsx` — diálogo + botão
+ - `Pedidos.tsx`, `IfoodPedidos.tsx`, `Food99Pedidos.tsx` — no detalhe
+ - `instrucoes.md`, `README.md`, `docs/worklog.md`
+- **Resumo das mudanças:** Soft-delete via gateway; fecha detalhe e recarrega lista/contadores; aviso extra nas telas iFood/99Food.
+- **Decisões e justificativas:** Componente compartilhado; motivo normalizado como no gateway.
+- **Comandos executados:** bun test pedido-excluir + modulo → 49 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar painel (+ implantar gateway PED-EXC se ainda não estiver no ar)
+- **Próximos passos:** smoke no detalhe de um pedido
+
 ## [2026-11-15 23:00] — Publicação IMG-BV no painel
 - **Autor:** Auto
 - **Objetivo:** Publicar IMG-BV (usuário não achava — ainda não estava no ar).

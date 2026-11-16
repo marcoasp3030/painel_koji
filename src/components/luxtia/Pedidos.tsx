@@ -51,6 +51,7 @@ import { dataHora, type ContextoGateway } from "./Gateway";
 import { useGestao } from "./gestao-base";
 import { textoCanal, urgenciaEspera, type UrgenciaEspera } from "@/lib/gateway/conversas";
 import { IconeCanal, SeloOrigemNome } from "./Conversas";
+import { BotaoExcluirPedido } from "./ExcluirPedido";
 import { Button } from "@/components/ui/button";
 import { ImpressaoPedidos } from "./ImpressaoPedidos";
 import { EVENTO_PEDIDO_VOLTOU } from "./ContadorPedidos";
@@ -1408,20 +1409,37 @@ function Detalhe({
             {pedido ? (
               <EtiquetaOrigemCanal origem={pedido.origem ?? null} canal={pedido.canal ?? null} />
             ) : null}
-            {pedido ? (
-              <Button
-                variant="outline"
-                size="sm"
-                className="ml-auto h-7"
-                onClick={() =>
-                  void imprimirPedido(pedido, lerPrefImpressao(ctx.empresa ?? "vinculada"), {
-                    fuso,
-                  })
-                }
-              >
-                <Printer className="size-3.5" aria-hidden /> Imprimir
-              </Button>
-            ) : null}
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              {pedido ? (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7"
+                  onClick={() =>
+                    void imprimirPedido(pedido, lerPrefImpressao(ctx.empresa ?? "vinculada"), {
+                      fuso,
+                    })
+                  }
+                >
+                  <Printer className="size-3.5" aria-hidden /> Imprimir
+                </Button>
+              ) : null}
+              {numero ? (
+                <BotaoExcluirPedido
+                  papel={ctx.papel}
+                  empresa={ctx.empresa}
+                  origem="sistema"
+                  id={numero}
+                  disabled={ocupado}
+                  onExcluido={() => {
+                    fechar();
+                    void cache.invalidateQueries({
+                      queryKey: ["pedidos", ctx.empresa ?? "vinculada"],
+                    });
+                  }}
+                />
+              ) : null}
+            </div>
           </div>
           <SheetDescription className="flex flex-wrap items-center gap-x-2 text-xs text-ink-500">
             {pedido ? (

@@ -138,6 +138,9 @@ const ROTAS_DO_TENANT: Op[] = [
   ["GET", ["pedidos", "contagem"]],
   ["GET", ["pedidos", "59859"]],
   ["POST", ["pedidos", "59859", "status"], { status: "confirmado" }],
+  ["POST", ["pedidos", "59859", "excluir"], { motivo: "duplicado" }],
+  ["POST", ["ifood", "pedidos", "ord-1", "excluir"], { motivo: "duplicado" }],
+  ["POST", ["99food", "pedidos", "99", "excluir"], { motivo: "duplicado" }],
 ];
 
 let erros: unknown[][] = [];
@@ -366,11 +369,14 @@ describe("papéis", () => {
       ["GET", ["pedidos", "indicadores"]],
       ["GET", ["pedidos", "59859"]],
       ["POST", ["pedidos", "59859", "status"], { status: "confirmado" }],
+      ["POST", ["pedidos", "59859", "excluir"], { motivo: "duplicado no painel" }],
       ["GET", ["ifood", "lojas"]],
       ["POST", ["ifood", "lojas", "loja-a-1", "conferir"]],
       ["GET", ["ifood", "pedidos"]],
       ["GET", ["ifood", "pedidos", "ord-1"]],
       ["POST", ["ifood", "pedidos", "atualizar"]],
+      ["POST", ["ifood", "pedidos", "ord-1", "excluir"], { motivo: "duplicado no painel" }],
+      ["POST", ["99food", "pedidos", "99", "excluir"], { motivo: "duplicado no painel" }],
       ["GET", ["ifood", "financeiro"]],
       ["POST", ["ifood", "financeiro", "atualizar"]],
       ["GET", ["anexos"]],
@@ -449,6 +455,9 @@ describe("papéis", () => {
       ["GET", ["ifood", "pedidos"]],
       ["GET", ["ifood", "pedidos", "ord-1"]],
       ["POST", ["ifood", "pedidos", "atualizar"]],
+      ["POST", ["pedidos", "59859", "excluir"], { motivo: "teste" }],
+      ["POST", ["ifood", "pedidos", "ord-1", "excluir"], { motivo: "teste" }],
+      ["POST", ["99food", "pedidos", "99", "excluir"], { motivo: "teste" }],
       ["GET", ["ifood", "financeiro"]],
       ["POST", ["ifood", "financeiro", "atualizar"]],
     ];
@@ -903,6 +912,17 @@ describe("rotas do atendimento alcançam quem atende", () => {
       AcessoNegado,
     );
     expect(() => autorizar("funcionario", "GET", ["lotes"])).toThrow(AcessoNegado);
+  });
+
+  test("PED-EXC: supervisor e gestor excluem; funcionário não", () => {
+    for (const papel of ["supervisor", "gestor"] as const) {
+      autorizar(papel, "POST", ["pedidos", "59859", "excluir"], { motivo: "duplicado" });
+      autorizar(papel, "POST", ["ifood", "pedidos", "ord-1", "excluir"], { motivo: "duplicado" });
+      autorizar(papel, "POST", ["99food", "pedidos", "99", "excluir"], { motivo: "duplicado" });
+    }
+    expect(() =>
+      autorizar("funcionario", "POST", ["pedidos", "59859", "excluir"], { motivo: "x" }),
+    ).toThrow(AcessoNegado);
   });
 
   test("IMG-BV: supervisor lê; gestor grava e remove; funcionário não", () => {

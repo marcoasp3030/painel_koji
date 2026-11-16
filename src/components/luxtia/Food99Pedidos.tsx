@@ -26,6 +26,7 @@ import {
   type PedidoFood99Lista,
 } from "@/lib/food99-pedidos";
 import { dataHora, type ContextoGateway } from "./Gateway";
+import { BotaoExcluirPedido } from "./ExcluirPedido";
 import { Button } from "@/components/ui/button";
 import {
   Sheet,
@@ -34,6 +35,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import type { PapelAcesso } from "@/lib/acesso/papeis";
 import { useState } from "react";
 
 const STATUS_FILTRO = [
@@ -108,11 +110,13 @@ function LinhaPedido({
 
 function PainelDetalhe({
   empresa,
+  papel,
   orderId,
   onFechar,
   onAtualizado,
 }: {
   empresa: string | undefined;
+  papel: PapelAcesso | null | undefined;
   orderId: string | null;
   onFechar: () => void;
   onAtualizado: () => void;
@@ -266,6 +270,21 @@ function PainelDetalhe({
                   ))}
                 </ol>
               </section>
+            ) : null}
+
+            {orderId ? (
+              <div className="border-t border-base-200 pt-3">
+                <BotaoExcluirPedido
+                  papel={papel}
+                  empresa={empresa}
+                  origem="99food"
+                  id={orderId}
+                  onExcluido={() => {
+                    onFechar();
+                    onAtualizado();
+                  }}
+                />
+              </div>
             ) : null}
           </div>
         )}
@@ -468,6 +487,7 @@ export function Food99Pedidos({ ctx }: { ctx: ContextoGateway }) {
 
       <PainelDetalhe
         empresa={ctx.empresa}
+        papel={ctx.papel}
         orderId={aberto}
         onFechar={() => setAberto(null)}
         onAtualizado={() =>

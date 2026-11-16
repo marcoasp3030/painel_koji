@@ -1,3 +1,11 @@
+## PED-EXC: excluir pedido (16/11/2026)
+
+- No detalhe do pedido (Pedidos, iFood e 99Food): botão **Excluir pedido** (supervisor, gestor, plataforma; oculto para funcionário).
+- Confirmação com Motivo (3–300) e aviso de que some das listas/Visão; nas telas iFood/99Food também: “No iFood/99Food ele continua existindo.”
+- Depois: fecha o detalhe e invalida lista (+ contadores no sistema).
+- Rotas: `POST …/pedidos/{n}/excluir`, `…/ifood/pedidos/{id}/excluir`, `…/99food/pedidos/{id}/excluir`.
+- Testes: `pedido-excluir.test.ts` + regras SUP em `modulo.test.ts`.
+
 ## IMG-BV: imagem de boas-vindas do agente (16/11/2026)
 
 - Na página do agente → Comportamento: cartão **Imagem de boas-vindas** (supervisor vê prévia; gestor+ envia/remove).

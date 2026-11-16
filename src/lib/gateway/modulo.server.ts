@@ -664,6 +664,25 @@ const REGRAS: Regra[] = [
   { metodo: "GET", caminho: ["99food", "pedidos"], papeis: GEST },
   { metodo: "POST", caminho: ["99food", "pedidos", "atualizar"], papeis: GEST, corpo: semCorpo },
   { metodo: "GET", caminho: ["99food", "pedidos", "*"], papeis: GEST },
+  // PED-EXC: excluir (some das listas; soft-delete). Supervisor+.
+  {
+    metodo: "POST",
+    caminho: ["pedidos", "*", "excluir"],
+    papeis: SUP,
+    corpo: soChaves(["motivo"], "Informe o motivo da exclusão."),
+  },
+  {
+    metodo: "POST",
+    caminho: ["ifood", "pedidos", "*", "excluir"],
+    papeis: SUP,
+    corpo: soChaves(["motivo"], "Informe o motivo da exclusão."),
+  },
+  {
+    metodo: "POST",
+    caminho: ["99food", "pedidos", "*", "excluir"],
+    papeis: SUP,
+    corpo: soChaves(["motivo"], "Informe o motivo da exclusão."),
+  },
   // IFOOD1-b2: financeiro só leitura + coletar agora (gestor+).
   { metodo: "GET", caminho: ["ifood", "financeiro"], papeis: GEST },
   { metodo: "POST", caminho: ["ifood", "financeiro", "atualizar"], papeis: GEST, corpo: semCorpo },
