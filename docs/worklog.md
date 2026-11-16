@@ -1,3 +1,14 @@
+## [2026-11-16 13:20] — Publicação CONV-EXC no painel
+- **Autor:** Auto
+- **Objetivo:** Publicar CONV-EXC (pedido “pode publicar”).
+- **Arquivos alterados:** commit `0fd8f17`; imagem `painel:0fd8f1777fdd38860058f33b34fa7c3d25345d50`
+- **Resumo das mudanças:** Build + recreate; home 200.
+- **Decisões e justificativas:** Publicação pedida pelo usuário.
+- **Comandos executados:** `publicar-painel.sh` → OK; `up -d --no-deps --no-build painel` → OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** Ctrl+F5
+- **Próximos passos:** smoke: conversa → ⋯ → Excluir conversa
+
 ## [2026-11-16 13:05] — CONV-EXC: Excluir conversa no menu
 - **Autor:** Auto
 - **Objetivo:** Item “Excluir conversa” (gestor+); gateway 9bc8db2 já no ar.
@@ -12,8 +23,8 @@
 - **Decisões e justificativas:** Menu de ações com DropdownMenu (único item por enquanto).
 - **Comandos executados:** bun test conversa-excluir + modulo → 48 OK
 - **Erros e resoluções:** —
-- **Pendências / TODO:** publicar painel
-- **Próximos passos:** smoke: ⋯ → Excluir conversa → some da lista
+- **Pendências / TODO:** —
+- **Próximos passos:** —
 
 ## [2026-11-16 12:05] — Publicação PED-EXC no painel
 - **Autor:** Auto
