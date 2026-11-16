@@ -1,3 +1,14 @@
+## [2026-11-16 14:25] — Publicação PREV1 no painel
+- **Autor:** Auto
+- **Objetivo:** Publicar painel PREV1 (9c586e9) antes do gateway e7cd006.
+- **Arquivos alterados:** —
+- **Resumo das mudanças:** Build + recreate; `/cardapio` neutro; `/cardapio/bykoji` já com título/logo (prévia no gateway respondeu).
+- **Decisões e justificativas:** Publicar painel primeiro; fallback neutro cobria 404.
+- **Comandos executados:** `publicar-painel.sh` → OK; `up -d --force-recreate painel` → OK; smoke 200
+- **Erros e resoluções:** —
+- **Pendências / TODO:** —
+- **Próximos passos:** gateway e7cd006 se ainda não estiver no ar em todos os ambientes
+
 ## [2026-11-16 14:15] — PREV1: prévia OG do cardápio por empresa
 - **Autor:** Auto
 - **Objetivo:** Head SSR em `/cardapio/$empresa` (nome/logo); `/cardapio` neutro; publicar antes do gateway e7cd006.
@@ -10,8 +21,8 @@
 - **Decisões e justificativas:** `SITE_URL` para og:image absoluto; imagem pública já existia.
 - **Comandos executados:** bun test cardapio-previa → 5 OK
 - **Erros e resoluções:** —
-- **Pendências / TODO:** publicar painel agora
-- **Próximos passos:** smoke HTML de `/cardapio/bykoji` (neutro até o gateway); depois gateway e7cd006
+- **Pendências / TODO:** —
+- **Próximos passos:** —
 
 ## [2026-11-16 13:20] — Publicação CONV-EXC no painel
 - **Autor:** Auto
