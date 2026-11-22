@@ -1,3 +1,14 @@
+## [2026-11-22 01:48] — Publicação CONT2 no painel
+- **Autor:** Auto
+- **Objetivo:** Publicar CONT2 após gateway `05362d3` no ar.
+- **Arquivos alterados:** —
+- **Resumo das mudanças:** Build + recreate; imagem `painel:62d67d6…`; home 200.
+- **Decisões e justificativas:** Gateway CONT2 implantado antes do painel (pedido do usuário).
+- **Comandos executados:** `publicar-painel.sh` → OK; `up -d --force-recreate painel` → OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** Ctrl+F5
+- **Próximos passos:** smoke Contatos (busca, canal, painel, ⋯)
+
 ## [2026-11-22 01:45] — CONT2: tela Contatos completa
 - **Autor:** Auto
 - **Objetivo:** Nova UI Contatos (busca, canal, ordem, painel, ações) no contrato gateway 05362d3.
