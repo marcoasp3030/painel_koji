@@ -1,3 +1,14 @@
+## [2026-11-22 00:28] — Publicação ATD-CAB no painel
+- **Autor:** Auto
+- **Objetivo:** Publicar ATD-CAB (pedido “pode publicar”).
+- **Arquivos alterados:** —
+- **Resumo das mudanças:** Build + recreate; imagem `painel:cd65109…`; home 200.
+- **Decisões e justificativas:** Publicação pedida pelo usuário.
+- **Comandos executados:** `publicar-painel.sh` → OK; `up -d --force-recreate painel` → OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** Ctrl+F5
+- **Próximos passos:** smoke: Agente → Comportamento → Menu fixo → ligar cabeçalho; conversa com unidade
+
 ## [2026-11-22 00:26] — ATD-CAB: Menu fixo + cabeçalho do atendente
 - **Autor:** Auto
 - **Objetivo:** Interruptor cabecalho_atendente no Menu fixo; aviso acima da caixa na conversa (gateway b471264).
@@ -14,8 +25,8 @@
 - **Decisões e justificativas:** Menu fixo ainda não existia no painel — criado junto com o interruptor.
 - **Comandos executados:** bun test roteiro + modulo → 52 OK
 - **Erros e resoluções:** —
-- **Pendências / TODO:** publicar quando pedido
-- **Próximos passos:** smoke: Agente → Comportamento → Menu fixo → ligar cabeçalho; conversa com unidade
+- **Pendências / TODO:** —
+- **Próximos passos:** —
 
 ## [2026-11-16 14:35] — Publicação PREV1 fix (0eab74c)
 - **Autor:** Auto
