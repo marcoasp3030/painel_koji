@@ -161,9 +161,13 @@ Tela cheia, com os avisos à esquerda e o editor à direita. O interruptor da li
 
 Na conversa aberta, gestor e plataforma veem **Excluir conversa** no menu de ações. Some da lista com o histórico até ali; se o cliente escrever de novo, volta só com as mensagens novas. Contrato: `gateway/docs/ESPEC_CONV_EXC.md`.
 
+## Contatos
+
+Em **Contatos** (`/ia/contatos`), supervisor+ busca por nome/telefone, filtra canal, ordena (recentes ou nome), troca Todos | Bloqueados e abre o painel lateral. Clique ou ⋯: abrir conversa, editar nome, bloquear/desbloquear (supervisor+), exportar e anonimizar (gestor+). Contrato: `gateway/docs/ESPEC_CONT2.md` (gateway `05362d3`).
+
 ## Bloquear cliente
 
-No mesmo menu (⋯), supervisor+ vê **Bloquear cliente** (motivo opcional). As mensagens dele deixam de chegar; desbloqueio em **Contatos → Bloqueados**. A tela Contatos lista todos (com selo Bloqueado) e a aba dos bloqueados. Contrato: `gateway/docs/ESPEC_BLOQ1.md` (gateway `2599330`).
+No mesmo menu (⋯), supervisor+ vê **Bloquear cliente** (motivo opcional). As mensagens dele deixam de chegar; desbloqueio em **Contatos → Bloqueados**. Contrato: `gateway/docs/ESPEC_BLOQ1.md` (gateway `2599330`).
 
 ## Excluir pedido
 

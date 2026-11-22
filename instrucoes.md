@@ -1,3 +1,9 @@
+## CONT2: tela Contatos completa (22/11/2026)
+
+- `/ia/contatos`: busca (300 ms), filtro de canal, ordem (recentes/nome), abas Todos | Bloqueados(n), tabela/cartões, painel lateral, Carregar mais.
+- Item traz `ultima_conversa_id` e `canal_tipo`; ações: Abrir conversa, Editar nome, Bloquear/Desbloquear (supervisor+), Exportar/Anonimizar (gestor+).
+- `GET /contatos?busca=&ordem=&canal=&limite=&deslocamento=` → `{itens,total,bloqueados,proximo}`. Gateway `05362d3`.
+
 ## BLOQ1: bloquear cliente (22/11/2026)
 
 - Na conversa (⋯): **Bloquear cliente** (supervisor+), com motivo opcional e o aviso de que as mensagens deixam de chegar; desbloqueio em Contatos → Bloqueados.

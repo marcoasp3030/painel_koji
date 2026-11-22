@@ -130,6 +130,8 @@ const ROTAS_DO_TENANT: Op[] = [
   ["GET", ["contatos-bloqueados"]],
   ["POST", ["contatos", "ct_1", "bloquear"], { motivo: "spam" }],
   ["POST", ["contatos", "ct_1", "desbloquear"]],
+  ["GET", ["contatos", "ct_1", "exportar"]],
+  ["DELETE", ["contatos", "ct_1"], { confirmacao: "5511999999999" }],
   ["GET", ["contatos", "ct_1", "opt-out-follow-up"]],
   ["DELETE", ["contatos", "ct_1", "opt-out-follow-up"]],
   ["GET", ["consumo"]],
@@ -1015,6 +1017,20 @@ describe("rotas do atendimento alcançam quem atende", () => {
       autorizar("funcionario", "POST", ["contatos", "ct_1", "bloquear"], { motivo: "x" }),
     ).toThrow(AcessoNegado);
     expect(() => autorizar("funcionario", "POST", ["contatos", "ct_1", "desbloquear"])).toThrow(
+      AcessoNegado,
+    );
+  });
+
+  test("CONT2 LGPD: gestor+ exporta e anonimiza; supervisor não", () => {
+    autorizar("gestor", "GET", ["contatos", "ct_1", "exportar"]);
+    autorizar("gestor", "DELETE", ["contatos", "ct_1"], { confirmacao: "5511999999999" });
+    expect(() => autorizar("supervisor", "GET", ["contatos", "ct_1", "exportar"])).toThrow(
+      AcessoNegado,
+    );
+    expect(() =>
+      autorizar("supervisor", "DELETE", ["contatos", "ct_1"], { confirmacao: "5511999999999" }),
+    ).toThrow(AcessoNegado);
+    expect(() => autorizar("funcionario", "GET", ["contatos", "ct_1", "exportar"])).toThrow(
       AcessoNegado,
     );
   });

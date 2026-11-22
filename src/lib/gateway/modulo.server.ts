@@ -366,6 +366,14 @@ const REGRAS: Regra[] = [
     },
   },
   { metodo: "POST", caminho: ["contatos", "*", "desbloquear"], papeis: SUP, corpo: semCorpo },
+  // LGPD: exportar (gestor+) e anonimizar (DELETE com confirmação).
+  { metodo: "GET", caminho: ["contatos", "*", "exportar"], papeis: GEST },
+  {
+    metodo: "DELETE",
+    caminho: ["contatos", "*"],
+    papeis: GEST,
+    corpo: soChaves(["confirmacao"], "Informe a confirmação (telefone ou e-mail)."),
+  },
   {
     metodo: "PATCH",
     caminho: ["contatos", "*"],

@@ -34,6 +34,9 @@ export type ContatoPainel = {
   ultima_bloqueada_em?: string | null;
   conversas?: number;
   ultima_conversa_em?: string | null;
+  /** CONT2: conversa mais recente (abrir no painel). */
+  ultima_conversa_id?: string | null;
+  canal_tipo?: string | null;
   telefone?: string | null;
   email?: string | null;
 };

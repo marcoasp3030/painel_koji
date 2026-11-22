@@ -1,3 +1,20 @@
+## [2026-11-22 01:45] — CONT2: tela Contatos completa
+- **Autor:** Auto
+- **Objetivo:** Nova UI Contatos (busca, canal, ordem, painel, ações) no contrato gateway 05362d3.
+- **Arquivos alterados:**
+ - `src/lib/gateway/contatos.ts` + `.test.ts` — criado — helpers e tipos da lista
+ - `src/lib/gateway-contatos.functions.ts` — modificado — listar paginado, nome, exportar, anonimizar
+ - `src/components/luxtia/Contatos.tsx` — modificado — barra, tabela/cartões, painel, ⋯
+ - `src/lib/gateway/conversas.ts` — modificado — `ultima_conversa_id`, `canal_tipo`
+ - `src/lib/gateway/modulo.server.ts` + `.test.ts` — exportar/DELETE LGPD gestor+
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Contatos deixa de ser só Bloqueados: busca 300 ms, filtros, paginação, painel lateral e ações CONT2/BLOQ1/LGPD.
+- **Decisões e justificativas:** Publicar só depois do implant gateway `05362d3` (CONT2 no ar).
+- **Comandos executados:** `bun test contatos + modulo` → 52 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** implant gateway cont2 em andamento; depois `publicar-painel.sh`
+- **Próximos passos:** smoke Contatos após publicar
+
 ## [2026-11-22 01:18] — Publicação BLOQ1 no painel
 - **Autor:** Auto
 - **Objetivo:** Publicar BLOQ1 (pedido “pode publicar”).
