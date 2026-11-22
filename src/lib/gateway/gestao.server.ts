@@ -256,7 +256,7 @@ export async function executarGestao(
   } catch (e) {
     if (e instanceof GatewayErro) {
       const campo = typeof e.detalhes["campo"] === "string" ? e.detalhes["campo"] : "corpo";
-      return erro(campo, mensagemGestaoUnidade(e));
+      return erro(campo, mensagemGestaoUnidade(e, t.papel, d.acao));
     }
     throw e;
   }
@@ -273,13 +273,38 @@ export function podeGerirUnidade(
   return Boolean(codigo && Array.isArray(unidades) && unidades.includes(codigo));
 }
 
-/** 404 / 403 de escopo de unidade (UNI-SUP) com frase clara. */
-export function mensagemGestaoUnidade(e: GatewayErro): string {
+/** Gravações do supervisor que o gateway responde 404 quando a unidade está fora do X-Unidades. */
+const ACOES_404_ESCOPO = new Set([
+  "horarios",
+  "pausar",
+  "reabrir",
+  "excecao",
+  "excluir_excecao",
+  "aplicar_pausas",
+  "aplicar_excecoes",
+]);
+
+/**
+ * UNI-SUP: 404 de escopo só para supervisor nas gravações de horário/pausa/exceção.
+ * Demais papéis e leituras seguem "Não encontrado." via mensagemParaUsuario.
+ */
+export function mensagemGestaoUnidade(
+  e: GatewayErro,
+  papel: string,
+  acao: string,
+): string {
   const motivo = e.detalhes["motivo"];
   if (e.status === 403 && (motivo === "unidades_invalidas" || motivo === "sem_unidade"))
     return "Seu usuário não tem unidade válida vinculada. Peça ao gestor para ajustar em Usuários.";
-  if (e.status === 404 || e.codigo === "NOT_FOUND")
+  if (
+    papel === "supervisor" &&
+    ACOES_404_ESCOPO.has(acao) &&
+    (e.status === 404 || e.codigo === "NOT_FOUND")
+  ) {
+    if (acao === "excluir_excecao")
+      return "Exceção não encontrada ou unidade fora do seu acesso.";
     return "Esta unidade não está no seu acesso.";
+  }
   return mensagemParaUsuario(e);
 }
 
@@ -332,7 +357,7 @@ async function operacoesEmLote(
       };
     } catch (e) {
       if (e instanceof AcessoNegado) throw e;
-      if (e instanceof GatewayErro) return erro("corpo", mensagemGestaoUnidade(e));
+      if (e instanceof GatewayErro) return erro("corpo", mensagemGestaoUnidade(e, t.papel, d.acao));
       throw e;
     }
   }
@@ -357,7 +382,7 @@ async function operacoesEmLote(
           ok: false,
           mensagem:
             e instanceof GatewayErro
-              ? mensagemGestaoUnidade(e)
+              ? mensagemGestaoUnidade(e, t.papel, d.acao)
               : "Não foi possível confirmar esta unidade.",
         });
       }
@@ -403,7 +428,7 @@ async function operacoesEmLote(
         ok: false,
         mensagem:
           e instanceof GatewayErro
-            ? mensagemGestaoUnidade(e)
+            ? mensagemGestaoUnidade(e, t.papel, d.acao)
             : "Não foi possível confirmar esta unidade.",
       });
     }

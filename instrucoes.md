@@ -3,7 +3,7 @@
 - `PUT …/unidades/*/horarios` passa a supervisor+ (`modulo.server`).
 - Projeção da unidade traz `pode_gerir` (servidor: `*` ou código no vínculo; funcionário nunca).
 - Aba Horários, pausar/reabrir, exceções e lote: só com `pode_gerir`; sem ele, agenda/exceções só leitura. "Editar dados" continua gestor+.
-- Texto: "Até 12 turnos por dia". Erros: 404 → unidade fora do acesso; 403 `unidades_invalidas`/`sem_unidade` → pedir ajuste em Usuários.
+- Texto: "Até 12 turnos por dia". Erros: 404 de escopo só para supervisor em horário/pausa/exceção ("Esta unidade não está no seu acesso."; em `excluir_excecao` a frase da exceção); gestor e leituras → "Não encontrado."; 403 `unidades_invalidas`/`sem_unidade` → pedir ajuste em Usuários.
 - Publicar o painel **depois** do gateway UNI-SUP no ar. NÃO mexer no gateway daqui. Contrato: `gateway/docs/ESPEC_UNI_SUP.md`.
 
 ## PRIM1: primeiro pedido / cliente novo (22/11/2026)

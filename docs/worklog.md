@@ -1,3 +1,17 @@
+## [2026-11-22 19:29] — UNI-SUP: 404 de escopo só no supervisor
+- **Autor:** Auto
+- **Objetivo:** Não trocar todo 404 de executarGestao pela frase de acesso.
+- **Arquivos alterados:**
+ - `src/lib/gateway/gestao.server.ts` — `mensagemGestaoUnidade(e, papel, acao)`
+ - `src/lib/gateway/gestao.test.ts` — gestor→Não encontrado.; supervisor→acesso/exceção
+ - `instrucoes.md`
+- **Resumo das mudanças:** Frase de acesso só se supervisor + horarios/pausar/reabrir/excecao/excluir_excecao/aplicar_*; excluir_excecao tem frase própria.
+- **Decisões e justificativas:** Ajuste pedido antes de publicar; gateway intacto.
+- **Comandos executados:** `bun test gestao` → 27 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar só com gateway UNI-SUP no ar
+- **Próximos passos:** —
+
 ## [2026-11-22 19:21] — UNI-SUP: supervisor edita horário da unidade
 - **Autor:** Auto
 - **Objetivo:** Supervisor grava horário/pausa/exceção só nas unidades dele (ESPEC_UNI_SUP).

@@ -751,9 +751,20 @@ test("UNI-SUP: pode_gerir só nas unidades do vínculo; gestor em todas", async 
 });
 
 test("UNI-SUP: frases de 404 e 403 de escopo de unidade", () => {
-  expect(
-    mensagemGestaoUnidade(new GatewayErro({ codigo: "NOT_FOUND", status: 404 })),
-  ).toBe("Esta unidade não está no seu acesso.");
+  const e404 = new GatewayErro({ codigo: "NOT_FOUND", status: 404 });
+  expect(mensagemGestaoUnidade(e404, "supervisor", "horarios")).toBe(
+    "Esta unidade não está no seu acesso.",
+  );
+  expect(mensagemGestaoUnidade(e404, "supervisor", "pausar")).toBe(
+    "Esta unidade não está no seu acesso.",
+  );
+  expect(mensagemGestaoUnidade(e404, "supervisor", "excluir_excecao")).toBe(
+    "Exceção não encontrada ou unidade fora do seu acesso.",
+  );
+  expect(mensagemGestaoUnidade(e404, "gestor", "horarios")).toBe("Não encontrado.");
+  expect(mensagemGestaoUnidade(e404, "gestor", "obter")).toBe("Não encontrado.");
+  expect(mensagemGestaoUnidade(e404, "supervisor", "obter")).toBe("Não encontrado.");
+  expect(mensagemGestaoUnidade(e404, "supervisor", "historico")).toBe("Não encontrado.");
   expect(
     mensagemGestaoUnidade(
       new GatewayErro({
@@ -761,11 +772,15 @@ test("UNI-SUP: frases de 404 e 403 de escopo de unidade", () => {
         status: 403,
         detalhes: { motivo: "unidades_invalidas" },
       }),
+      "supervisor",
+      "horarios",
     ),
   ).toBe("Seu usuário não tem unidade válida vinculada. Peça ao gestor para ajustar em Usuários.");
   expect(
     mensagemGestaoUnidade(
       new GatewayErro({ codigo: "FORBIDDEN", status: 403, detalhes: { motivo: "sem_unidade" } }),
+      "gestor",
+      "obter",
     ),
   ).toBe("Seu usuário não tem unidade válida vinculada. Peça ao gestor para ajustar em Usuários.");
 });
