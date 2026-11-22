@@ -88,6 +88,9 @@ const ROTAS_DO_TENANT: Op[] = [
   ["GET", ["agentes", "ag_1", "imagem-boas-vindas", "arquivo"]],
   ["PUT", ["agentes", "ag_1", "imagem-boas-vindas"], { conteudo: "QUJD" }],
   ["DELETE", ["agentes", "ag_1", "imagem-boas-vindas"]],
+  ["GET", ["agentes", "ag_1", "roteiro"]],
+  ["PUT", ["agentes", "ag_1", "roteiro"], { ativo: true, inicio: "principal", menus: {}, texto_livre: "repetir", cabecalho_atendente: true }],
+  ["DELETE", ["agentes", "ag_1", "roteiro"]],
   ["GET", ["canais"]],
   ["POST", ["canais"], {}],
   ["PATCH", ["canais", "can_1"], { ativo: true }],
@@ -333,6 +336,19 @@ describe("papéis", () => {
       ["GET", ["agentes", "ag_1", "imagem-boas-vindas", "arquivo"]],
       ["PUT", ["agentes", "ag_1", "imagem-boas-vindas"], { conteudo: "iVBORw0KGgo=" }],
       ["DELETE", ["agentes", "ag_1", "imagem-boas-vindas"]],
+      ["GET", ["agentes", "ag_1", "roteiro"]],
+      [
+        "PUT",
+        ["agentes", "ag_1", "roteiro"],
+        {
+          ativo: true,
+          inicio: "principal",
+          menus: { principal: { texto: "Oi", opcoes: [{ rotulo: "X", acao: "encerrar", texto: "tchau" }] } },
+          texto_livre: "repetir",
+          cabecalho_atendente: true,
+        },
+      ],
+      ["DELETE", ["agentes", "ag_1", "roteiro"]],
       ["GET", ["canais"]],
       ["GET", ["canais", "can_1"]],
       ["GET", ["canais", "can_1", "meta"]],
@@ -435,6 +451,9 @@ describe("papéis", () => {
       ["GET", ["agentes", "ag_1", "imagem-boas-vindas"]],
       ["PUT", ["agentes", "ag_1", "imagem-boas-vindas"], { conteudo: "QUJD" }],
       ["DELETE", ["agentes", "ag_1", "imagem-boas-vindas"]],
+      ["GET", ["agentes", "ag_1", "roteiro"]],
+      ["PUT", ["agentes", "ag_1", "roteiro"], { ativo: true, inicio: "a", menus: {}, texto_livre: "repetir", cabecalho_atendente: false }],
+      ["DELETE", ["agentes", "ag_1", "roteiro"]],
       ["GET", ["agentes"]],
       ["POST", ["unidades"], { nome: "Loja" }],
       ["POST", ["canais"], {}],
@@ -947,6 +966,27 @@ describe("rotas do atendimento alcançam quem atende", () => {
       autorizar("supervisor", "PUT", ["agentes", "ag_1", "imagem-boas-vindas"], { conteudo: "x" }),
     ).toThrow(AcessoNegado);
     expect(() => autorizar("funcionario", "GET", ["agentes", "ag_1", "imagem-boas-vindas"])).toThrow(
+      AcessoNegado,
+    );
+  });
+
+  test("ROT1/ATD-CAB: supervisor lê roteiro; gestor grava e remove; funcionário não", () => {
+    const corpo = {
+      ativo: true,
+      inicio: "principal",
+      menus: {
+        principal: { texto: "Oi", opcoes: [{ rotulo: "X", acao: "encerrar", texto: "tchau" }] },
+      },
+      texto_livre: "repetir",
+      cabecalho_atendente: true,
+    };
+    autorizar("supervisor", "GET", ["agentes", "ag_1", "roteiro"]);
+    autorizar("gestor", "PUT", ["agentes", "ag_1", "roteiro"], corpo);
+    autorizar("gestor", "DELETE", ["agentes", "ag_1", "roteiro"]);
+    expect(() => autorizar("supervisor", "PUT", ["agentes", "ag_1", "roteiro"], corpo)).toThrow(
+      AcessoNegado,
+    );
+    expect(() => autorizar("funcionario", "GET", ["agentes", "ag_1", "roteiro"])).toThrow(
       AcessoNegado,
     );
   });

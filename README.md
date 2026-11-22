@@ -169,6 +169,10 @@ No detalhe (Pedidos, iFood e 99Food), supervisor, gestor e plataforma veem **Exc
 
 Na página do agente → Comportamento, gestor e plataforma enviam JPG/PNG (até 2 MB) que vai no topo da primeira resposta de cada atendimento no WhatsApp. Supervisor só vê a prévia. Contrato: `gateway/docs/ESPEC_IMG_BV.md`.
 
+## Menu fixo e cabeçalho do atendente
+
+Na página do agente → Comportamento, o cartão **Menu fixo** (ROT1) liga o roteiro de menus, edita opções e o interruptor **Mostrar a unidade no começo das mensagens do atendente** (ATD-CAB). Com ele ligado, a resposta do atendente sai como `*Delivery Consolação:*` + texto. Na conversa, quando há unidade, aparece a dica acima da caixa. Contrato: `gateway/docs/ESPEC_ATD_CAB.md` (gateway `b471264`).
+
 ## Comportamento do agente
 
 A tela ocupa a área inteira: barra única com escopo, situação e ações do rascunho, seções à esquerda com sinal de alteração ou erro e busca por campo. Um erro ou bloqueio leva direto ao campo. As seções do perfil são só da tela: campo novo do gateway sem assunto aparece em Identidade.

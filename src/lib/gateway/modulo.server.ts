@@ -196,6 +196,18 @@ const REGRAS: Regra[] = [
     corpo: soChaves(["conteudo"], "Campos da imagem inválidos."),
   },
   { metodo: "DELETE", caminho: ["agentes", "*", "imagem-boas-vindas"], papeis: GEST },
+  // ROT1 / ATD-CAB: roteiro de menus fixos (supervisor lê; gestor grava/remove).
+  { metodo: "GET", caminho: ["agentes", "*", "roteiro"], papeis: SUP },
+  {
+    metodo: "PUT",
+    caminho: ["agentes", "*", "roteiro"],
+    papeis: GEST,
+    corpo: (c) => {
+      if (!c || typeof c !== "object" || Array.isArray(c))
+        throw new AcessoNegado("Envie o roteiro do menu fixo.");
+    },
+  },
+  { metodo: "DELETE", caminho: ["agentes", "*", "roteiro"], papeis: GEST },
   // Canais: gestor cria/altera (META1-a inclui tipo meta); leitura ampla.
   { metodo: "GET", caminho: ["canais"], papeis: GEST },
   // A conversa precisa do canal para saber se o agente é de teste. Não é a tela de canais.

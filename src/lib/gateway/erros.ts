@@ -113,6 +113,12 @@ export function interpretarErro(
     const loc = (detail[0] as { loc?: unknown } | undefined)?.loc;
     const campo = Array.isArray(loc) ? loc[loc.length - 1] : null;
     if (typeof campo === "string") detalhes["campo"] = campo;
+  } else if (detail && typeof detail === "object") {
+    // ROT1 e outros: HTTPException(400, {campo, motivo}).
+    const d = detail as Record<string, unknown>;
+    if (typeof d["campo"] === "string") detalhes["campo"] = d["campo"];
+    if (typeof d["motivo"] === "string") detalhes["motivo"] = d["motivo"];
+    if (Array.isArray(d["codigos"])) detalhes["codigos"] = d["codigos"];
   }
   return new GatewayErro({ codigo: codigoPorStatus(status), status, detalhes, tentarApos });
 }

@@ -1,3 +1,10 @@
+## ATD-CAB: unidade no começo das mensagens do atendente (21/11/2026)
+
+- Cartão **Menu fixo** (ROT1) na aba Comportamento do agente: liga/desliga, menus, texto livre e interruptor **Mostrar a unidade no começo das mensagens do atendente** (`cabecalho_atendente`).
+- Rotas: `GET/PUT/DELETE …/agentes/{a}/roteiro` (supervisor lê; gestor grava/remove).
+- Na conversa, acima da caixa: “As mensagens saem como *\<unidade\>:*” quando há `unidade_preferida_nome` (a mensagem gravada já vem com o cabeçalho; gateway `b471264`).
+- Testes: `roteiro.test.ts` + regra ROT1/ATD-CAB em `modulo.test.ts`. Contrato: `gateway/docs/ESPEC_ATD_CAB.md`.
+
 ## PREV1: prévia do link do cardápio (16/11/2026)
 
 - Rota `/cardapio/$empresa`: mesma página do cardápio (token no `#`); `head` SSR via `GET …/api/v1/publico/cardapio/previa/{empresa}` → title/og:title/description/image (URL absoluta do logo) / twitter:card=summary; sem og:site_name Luxbrain.

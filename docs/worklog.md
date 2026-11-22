@@ -1,3 +1,22 @@
+## [2026-11-22 00:26] — ATD-CAB: Menu fixo + cabeçalho do atendente
+- **Autor:** Auto
+- **Objetivo:** Interruptor cabecalho_atendente no Menu fixo; aviso acima da caixa na conversa (gateway b471264).
+- **Arquivos alterados:**
+ - `src/lib/gateway/roteiro.ts` + `.test.ts` — tipos ROT1/ATD-CAB, aviso, normalização
+ - `src/lib/gateway-roteiro.functions.ts` — GET/PUT/DELETE roteiro
+ - `src/components/luxtia/agente/MenuFixo.tsx` — cartão Menu fixo (incl. interruptor)
+ - `src/components/luxtia/agente/Comportamento.tsx` — inclui MenuFixo
+ - `src/components/luxtia/Conversas.tsx` — dica “As mensagens saem como *…:*”
+ - `src/lib/gateway/modulo.server.ts` + `.test.ts` — permissões roteiro
+ - `src/lib/gateway/erros.ts` — detail `{campo,motivo}` do FastAPI
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Editor ROT1 no Comportamento; ATD-CAB no interruptor e na conversa.
+- **Decisões e justificativas:** Menu fixo ainda não existia no painel — criado junto com o interruptor.
+- **Comandos executados:** bun test roteiro + modulo → 52 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar quando pedido
+- **Próximos passos:** smoke: Agente → Comportamento → Menu fixo → ligar cabeçalho; conversa com unidade
+
 ## [2026-11-16 14:35] — Publicação PREV1 fix (0eab74c)
 - **Autor:** Auto
 - **Objetivo:** Publicar correção do spinner em `/cardapio/$empresa`.

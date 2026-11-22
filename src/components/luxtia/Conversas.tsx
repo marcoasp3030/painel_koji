@@ -96,6 +96,7 @@ import {
   seloEspera,
 } from "@/lib/gateway/conversas";
 import { ROTULO_ATENDIMENTO } from "@/lib/gateway/enc1";
+import { avisoCabecalhoAtendente } from "@/lib/gateway/roteiro";
 import { primeiroNome, variaveisPendentes } from "@/lib/gateway/respostas-rapidas";
 import { ROTULO_STATUS, type StatusPedido } from "@/lib/gateway/pedidos";
 import { Link } from "@tanstack/react-router";
@@ -1674,6 +1675,8 @@ function Atendimento({
   const telaLarga = useTelaLarga();
   const [detalhesAbertos, setDetalhesAbertos] = useState(false);
   const unidade = conversa.unidade_preferida_nome || conversa.unidade_preferida;
+  /** ATD-CAB: dica quando a conversa já tem unidade (o gateway prefixa se cabecalho_atendente). */
+  const avisoCabecalho = avisoCabecalhoAtendente(unidade);
   const campoTexto = useRef<HTMLTextAreaElement>(null);
   const respostas = useMenuRespostas({
     ctx,
@@ -2290,6 +2293,11 @@ function Atendimento({
               atendimento atual.
             </p>
           )}
+          {!emNota && avisoCabecalho ? (
+            <p className="mb-1.5 text-xs text-ink-500" role="status">
+              {avisoCabecalho}
+            </p>
+          ) : null}
           {emNota ? null : respostas.menu}
           {pendentes.length ? (
             <p role="status" className="mb-1.5 text-xs text-amber-800">
