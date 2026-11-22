@@ -126,6 +126,10 @@ const ROTAS_DO_TENANT: Op[] = [
   ["DELETE", ["webhooks-saida", "wh_1"]],
   ["GET", ["conversas", "c", "follow-ups"]],
   ["POST", ["conversas", "c", "follow-ups", "cancelar"], { motivo: "painel" }],
+  ["GET", ["contatos"]],
+  ["GET", ["contatos-bloqueados"]],
+  ["POST", ["contatos", "ct_1", "bloquear"], { motivo: "spam" }],
+  ["POST", ["contatos", "ct_1", "desbloquear"]],
   ["GET", ["contatos", "ct_1", "opt-out-follow-up"]],
   ["DELETE", ["contatos", "ct_1", "opt-out-follow-up"]],
   ["GET", ["consumo"]],
@@ -303,7 +307,6 @@ describe("papéis", () => {
       ["DELETE", ["api-keys", "key_1"]],
       ["PATCH", [], { status: "suspenso" }],
       ["PUT", ["config"], { send_mode: "live" }],
-      ["GET", ["contatos"]],
       ["POST", ["chaves-formulario"], { nome: "Site", agente_id: "ag_1", outro: true }],
       ["POST", ["agentes", "ag_1", "simular-documento"], { identificador: "teste", base64: "qq" }],
     ];
@@ -366,6 +369,10 @@ describe("papéis", () => {
       ["POST", ["conversas", "c", "assumir"]],
       ["POST", ["conversas", "c", "devolver"]],
       ["POST", ["conversas", "c", "mensagens"], { texto: "Olá" }],
+      ["GET", ["contatos"]],
+      ["GET", ["contatos-bloqueados"]],
+      ["POST", ["contatos", "ct_1", "bloquear"], { motivo: "spam" }],
+      ["POST", ["contatos", "ct_1", "desbloquear"]],
       ["GET", ["eventos"]],
       ["GET", ["eventos", "cursor"]],
       ["GET", ["modulos"]],
@@ -454,6 +461,10 @@ describe("papéis", () => {
       ["GET", ["agentes", "ag_1", "roteiro"]],
       ["PUT", ["agentes", "ag_1", "roteiro"], { ativo: true, inicio: "a", menus: {}, texto_livre: "repetir", cabecalho_atendente: false }],
       ["DELETE", ["agentes", "ag_1", "roteiro"]],
+      ["GET", ["contatos"]],
+      ["GET", ["contatos-bloqueados"]],
+      ["POST", ["contatos", "ct_1", "bloquear"], { motivo: "x" }],
+      ["POST", ["contatos", "ct_1", "desbloquear"]],
       ["GET", ["agentes"]],
       ["POST", ["unidades"], { nome: "Loja" }],
       ["POST", ["canais"], {}],
@@ -557,7 +568,6 @@ describe("papéis", () => {
         ["PATCH", ["contatos", "ct_1"], { nome: 5 }],
         ["PATCH", ["contatos", "ct_1"], { nome: "Ana", telefone: "1" }],
         ["PATCH", ["contatos", "ct_1"], { email: "a@b.c" }],
-        ["GET", ["contatos"]],
         ["POST", ["contatos", "ct_1", "anonimizar"], { confirmacao: "x" }],
       ];
       for (const op of recusadas) {
@@ -987,6 +997,24 @@ describe("rotas do atendimento alcançam quem atende", () => {
       AcessoNegado,
     );
     expect(() => autorizar("funcionario", "GET", ["agentes", "ag_1", "roteiro"])).toThrow(
+      AcessoNegado,
+    );
+  });
+
+  test("BLOQ1: supervisor+ lista, bloqueia e desbloqueia; funcionário não", () => {
+    for (const papel of ["supervisor", "gestor"] as const) {
+      autorizar(papel, "GET", ["contatos"]);
+      autorizar(papel, "GET", ["contatos-bloqueados"]);
+      autorizar(papel, "POST", ["contatos", "ct_1", "bloquear"], { motivo: "spam" });
+      autorizar(papel, "POST", ["contatos", "ct_1", "bloquear"]);
+      autorizar(papel, "POST", ["contatos", "ct_1", "desbloquear"]);
+    }
+    expect(() => autorizar("funcionario", "GET", ["contatos"])).toThrow(AcessoNegado);
+    expect(() => autorizar("funcionario", "GET", ["contatos-bloqueados"])).toThrow(AcessoNegado);
+    expect(() =>
+      autorizar("funcionario", "POST", ["contatos", "ct_1", "bloquear"], { motivo: "x" }),
+    ).toThrow(AcessoNegado);
+    expect(() => autorizar("funcionario", "POST", ["contatos", "ct_1", "desbloquear"])).toThrow(
       AcessoNegado,
     );
   });

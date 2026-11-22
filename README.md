@@ -161,6 +161,10 @@ Tela cheia, com os avisos à esquerda e o editor à direita. O interruptor da li
 
 Na conversa aberta, gestor e plataforma veem **Excluir conversa** no menu de ações. Some da lista com o histórico até ali; se o cliente escrever de novo, volta só com as mensagens novas. Contrato: `gateway/docs/ESPEC_CONV_EXC.md`.
 
+## Bloquear cliente
+
+No mesmo menu (⋯), supervisor+ vê **Bloquear cliente** (motivo opcional). As mensagens dele deixam de chegar; desbloqueio em **Contatos → Bloqueados**. A tela Contatos lista todos (com selo Bloqueado) e a aba dos bloqueados. Contrato: `gateway/docs/ESPEC_BLOQ1.md` (gateway `2599330`).
+
 ## Excluir pedido
 
 No detalhe (Pedidos, iFood e 99Food), supervisor, gestor e plataforma veem **Excluir pedido** (motivo obrigatório). O pedido some das listas e da Visão de vendas; no iFood/99Food continua na plataforma. Contrato: `gateway/docs/ESPEC_PED_EXC.md`.

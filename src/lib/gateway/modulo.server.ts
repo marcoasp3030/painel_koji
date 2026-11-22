@@ -342,7 +342,30 @@ const REGRAS: Regra[] = [
   },
   { metodo: "DELETE", caminho: ["respostas-rapidas", "*"], papeis: FUNC },
   { metodo: "POST", caminho: ["respostas-rapidas", "*", "uso"], papeis: FUNC },
-  // Nome de cadastro do contato (PED1-c): qualquer papel, só a chave `nome`.
+  // Contatos: lista (supervisor+); nome de cadastro (PED1-c) qualquer papel.
+  { metodo: "GET", caminho: ["contatos"], papeis: SUP },
+  // BLOQ1: bloqueados / bloquear / desbloquear (supervisor+).
+  { metodo: "GET", caminho: ["contatos-bloqueados"], papeis: SUP },
+  {
+    metodo: "POST",
+    caminho: ["contatos", "*", "bloquear"],
+    papeis: SUP,
+    corpo: (c) => {
+      if (c === undefined || c === null) return;
+      if (typeof c !== "object" || Array.isArray(c))
+        throw new AcessoNegado("Campos do bloqueio inválidos.");
+      const chaves = Object.keys(c);
+      if (chaves.some((k) => k !== "motivo"))
+        throw new AcessoNegado("Campos do bloqueio inválidos.");
+      const motivo = (c as { motivo?: unknown }).motivo;
+      if (
+        motivo !== undefined &&
+        !(typeof motivo === "string" && motivo.length <= 300)
+      )
+        throw new AcessoNegado("O motivo do bloqueio pode ter até 300 caracteres.");
+    },
+  },
+  { metodo: "POST", caminho: ["contatos", "*", "desbloquear"], papeis: SUP, corpo: semCorpo },
   {
     metodo: "PATCH",
     caminho: ["contatos", "*"],

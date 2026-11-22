@@ -1,3 +1,10 @@
+## BLOQ1: bloquear cliente (22/11/2026)
+
+- Na conversa (⋯): **Bloquear cliente** (supervisor+), com motivo opcional e o aviso de que as mensagens deixam de chegar; desbloqueio em Contatos → Bloqueados.
+- Nova tela **Contatos** (`/ia/contatos`): abas Todos (GET contatos, selo Bloqueado) e Bloqueados (GET contatos-bloqueados) com Desbloquear.
+- Rotas: `POST …/contatos/{id}/bloquear|desbloquear`, `GET …/contatos-bloqueados`, `GET …/contatos`. Gateway `2599330`.
+- Testes: `contato-bloquear.test.ts` + BLOQ1 em `modulo.test.ts`. Contrato: `gateway/docs/ESPEC_BLOQ1.md`.
+
 ## ATD-CAB: unidade no começo das mensagens do atendente (21/11/2026)
 
 - Cartão **Menu fixo** (ROT1) na aba Comportamento do agente: liga/desliga, menus, texto livre e interruptor **Mostrar a unidade no começo das mensagens do atendente** (`cabecalho_atendente`).

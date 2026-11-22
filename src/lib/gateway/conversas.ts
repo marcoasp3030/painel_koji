@@ -15,7 +15,7 @@ export type CanalInfo = {
   icone: string | null;
   teste: boolean;
 };
-/** Item de `GET/PATCH /contatos` (PED1-c). */
+/** Item de `GET/PATCH /contatos` (PED1-c) + BLOQ1. */
 export type ContatoPainel = {
   id: string;
   nome: string | null;
@@ -25,6 +25,17 @@ export type ContatoPainel = {
   telefone_e164: string | null;
   telefone_formatado: string | null;
   anonimizado_em: string | null;
+  /** BLOQ1 — opcionais para gateway anterior. */
+  bloqueado?: boolean;
+  bloqueado_em?: string | null;
+  bloqueado_por?: string | null;
+  bloqueio_motivo?: string | null;
+  mensagens_bloqueadas?: number;
+  ultima_bloqueada_em?: string | null;
+  conversas?: number;
+  ultima_conversa_em?: string | null;
+  telefone?: string | null;
+  email?: string | null;
 };
 export type UltimaMensagem = {
   texto: string | null;

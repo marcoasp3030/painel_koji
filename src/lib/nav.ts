@@ -13,6 +13,7 @@ export type IconeMenu =
   | "webhooks"
   | "simular"
   | "conversas"
+  | "contatos"
   | "pedidos"
   | "vendas"
   | "ifood"
@@ -46,6 +47,13 @@ const AGENTES_PLATAFORMA: ItemMenu[] = [
     label: "Conversas",
     grupo: "Atendimento",
     icone: "conversas",
+    papeis: ["plataforma"],
+  },
+  {
+    to: "/ia/contatos",
+    label: "Contatos",
+    grupo: "Atendimento",
+    icone: "contatos",
     papeis: ["plataforma"],
   },
   {
@@ -237,6 +245,13 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Atendimento",
     icone: "conversas",
     papeis: ["gestor", "supervisor", "funcionario"],
+  },
+  {
+    to: "/ia/contatos",
+    label: "Contatos",
+    grupo: "Atendimento",
+    icone: "contatos",
+    papeis: ["gestor", "supervisor"],
   },
   {
     to: "/ia/pedidos",

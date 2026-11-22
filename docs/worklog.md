@@ -1,3 +1,21 @@
+## [2026-11-22 01:15] — BLOQ1: bloquear cliente no painel
+- **Autor:** Auto
+- **Objetivo:** Bloquear na conversa; Contatos com aba Bloqueados e selo; desbloquear (gateway 2599330).
+- **Arquivos alterados:**
+ - `src/lib/contato-bloquear.ts` + `.test.ts` — aviso, papel, erros
+ - `src/lib/gateway-contatos.functions.ts` — listar / bloqueados / bloquear / desbloquear
+ - `src/components/luxtia/AcoesConversa.tsx` — menu Bloquear + Excluir
+ - `src/components/luxtia/Contatos.tsx` + `routes/.../contatos.tsx` — tela Contatos
+ - `src/components/luxtia/Conversas.tsx`, `AppShell.tsx`, `nav.ts`
+ - `src/lib/gateway/modulo.server.ts` + `.test.ts`, `conversas.ts` (campos BLOQ1)
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Bloqueio supervisor+; Contatos novos no menu; selo na lista.
+- **Decisões e justificativas:** Contatos ainda não existia — criado com abas Todos/Bloqueados.
+- **Comandos executados:** bun test contato-bloquear + modulo → 51 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar quando pedido; routeTree no build
+- **Próximos passos:** smoke: ⋯ → Bloquear; Contatos → Bloqueados → Desbloquear
+
 ## [2026-11-22 00:28] — Publicação ATD-CAB no painel
 - **Autor:** Auto
 - **Objetivo:** Publicar ATD-CAB (pedido “pode publicar”).
