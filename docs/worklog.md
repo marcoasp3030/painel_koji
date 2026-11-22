@@ -1,3 +1,14 @@
+## [2026-11-22 02:42] — Publicação PRIM1 no painel
+- **Autor:** Auto
+- **Objetivo:** Publicar PRIM1 após gateway no ar (`c1107ec`, inclui `dc88c48`).
+- **Arquivos alterados:** —
+- **Resumo das mudanças:** Build + recreate; imagem `painel:f16c832…`; home 200.
+- **Decisões e justificativas:** Suíte liberou na 2ª tentativa; migração 083 aplicada.
+- **Comandos executados:** `publicar-painel.sh` → OK; `up -d --force-recreate painel` → OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** Ctrl+F5
+- **Próximos passos:** smoke: selo no pedido; filtro Só 1º pedido; Cliente novo na conversa
+
 ## [2026-11-22 02:22] — PRIM1: selos 1º pedido e Cliente novo
 - **Autor:** Auto
 - **Objetivo:** Selo/filtro de primeiro pedido e Cliente novo nas conversas (gateway dc88c48).
