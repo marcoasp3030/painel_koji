@@ -139,13 +139,17 @@ export function GestaoUnidades({
   });
   const gestor = peloMenos(ctx.papel, "gestor");
   const admin = peloMenos(ctx.papel, "supervisor");
+  const itens = q.data?.itens ?? [];
+  // UNI-SUP: horários liberados pelo servidor (pode_gerir), não pelo papel "gestor".
+  const unidadeAberta = unidadeId ? itens.find((u) => u.id === unidadeId) : undefined;
   const secaoEfetiva: SecaoUnidade =
     secao === "pagamentos"
       ? "pagamentos"
-      : !admin || (secao === "horarios" && !gestor)
+      : !admin
         ? "agenda"
-        : secao;
-  const itens = q.data?.itens ?? [];
+        : secao === "horarios" && unidadeAberta && !unidadeAberta.pode_gerir
+          ? "agenda"
+          : secao;
   const termo = busca.trim().toLocaleLowerCase("pt-BR");
   const semHorario = (u: Unidade) =>
     u.situacao.aberta_agora === null || u.situacao.motivo === "sem_horario";
@@ -262,7 +266,7 @@ export function GestaoUnidades({
                     : ""
                 }`}
               >
-                {admin && (
+                {admin && u.pode_gerir ? (
                   <input
                     type="checkbox"
                     aria-label={`Incluir ${u.nome} ao aplicar em várias`}
@@ -276,7 +280,7 @@ export function GestaoUnidades({
                       )
                     }
                   />
-                )}
+                ) : null}
                 <button
                   type="button"
                   aria-current={unidadeId === u.id ? "true" : undefined}
@@ -318,7 +322,7 @@ export function GestaoUnidades({
                     </span>
                   ) : null}
                 </button>
-                {admin && (
+                {admin && u.pode_gerir ? (
                   <Button
                     size="sm"
                     variant={pausada ? "default" : "outline"}
@@ -329,15 +333,15 @@ export function GestaoUnidades({
                   >
                     {pausada ? "Reabrir" : "Pausar"}
                   </Button>
-                )}
+                ) : null}
               </div>
             );
           })}
         </div>
-        {admin && itens.length > 0 ? (
+        {admin && itens.some((u) => u.pode_gerir) ? (
           <OperacaoVarias
             ctx={ctx}
-            unidades={itens}
+            unidades={itens.filter((u) => u.pode_gerir)}
             selecionadas={selecionadas}
             onLimpar={() => setSelecionadas([])}
           />
@@ -826,11 +830,12 @@ function Detalhe({
   });
   // Mesma condição do servidor: sem pedidos em uso, os campos de entrega nem chegam ao gateway.
   const comEntrega = admin && pedidosEmUso(modulosEmpresa.data);
+  const podeGerir = Boolean(u?.pode_gerir);
   const secoes: { id: SecaoUnidade; rotulo: string }[] = [
     { id: "agenda", rotulo: "Agenda" },
     ...(comEntrega ? [{ id: "entrega" as const, rotulo: "Entrega" }] : []),
     { id: "pagamentos", rotulo: "Pagamentos" },
-    ...(gestor ? [{ id: "horarios" as const, rotulo: "Horários" }] : []),
+    ...(podeGerir ? [{ id: "horarios" as const, rotulo: "Horários" }] : []),
     ...(admin ? [{ id: "excecoes" as const, rotulo: "Exceções" }] : []),
   ];
   return (
@@ -880,7 +885,7 @@ function Detalhe({
               </div>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
-              {admin && (
+              {podeGerir ? (
                 <Button
                   size="sm"
                   className="h-8 px-2.5"
@@ -889,7 +894,7 @@ function Detalhe({
                 >
                   {u.situacao.motivo === "pausa" ? "Reabrir pedidos" : "Pausar pedidos"}
                 </Button>
-              )}
+              ) : null}
               {gestor && (
                 <Button
                   size="sm"
@@ -950,10 +955,10 @@ function Detalhe({
               comEntrega ? (
                 <TaxasUnidade ctx={ctx} id={id} podeEditar={gestor} />
               ) : null
-            ) : secao === "horarios" && gestor ? (
+            ) : secao === "horarios" && podeGerir ? (
               <Horarios ctx={ctx} u={u} />
             ) : admin ? (
-              <Excecoes ctx={ctx} u={u} />
+              <Excecoes ctx={ctx} u={u} podeGerir={podeGerir} />
             ) : null}
           </div>
         </>
@@ -1054,7 +1059,7 @@ function Horarios({ ctx, u }: { ctx: ContextoGateway; u: Unidade }) {
       <ProtegeRascunho sujo={sujo} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="min-w-0 flex-1 basis-64 text-xs text-ink-500">
-          Fuso {u.fuso_efetivo}. Até 12 turnos por semana. Sem nenhum turno, o horário fica não
+          Fuso {u.fuso_efetivo}. Até 12 turnos por dia. Sem nenhum turno, o horário fica não
           informado.
         </p>
         <select
@@ -1252,7 +1257,16 @@ function Horarios({ ctx, u }: { ctx: ContextoGateway; u: Unidade }) {
     </div>
   );
 }
-function Excecoes({ ctx, u }: { ctx: ContextoGateway; u: Unidade }) {
+function Excecoes({
+  ctx,
+  u,
+  podeGerir,
+}: {
+  ctx: ContextoGateway;
+  u: Unidade;
+  /** UNI-SUP: sem pode_gerir a lista fica só leitura. */
+  podeGerir: boolean;
+}) {
   const g = useGestao(ctx);
   const [desde, setDesde] = useState("");
   const [ate, setAte] = useState("");
@@ -1303,10 +1317,12 @@ function Excecoes({ ctx, u }: { ctx: ContextoGateway; u: Unidade }) {
             </Button>
           )}
         </div>
-        <Button size="sm" className="h-8" onClick={() => setForm("nova")}>
-          <Plus className="size-3.5" aria-hidden />
-          Nova exceção
-        </Button>
+        {podeGerir ? (
+          <Button size="sm" className="h-8" onClick={() => setForm("nova")}>
+            <Plus className="size-3.5" aria-hidden />
+            Nova exceção
+          </Button>
+        ) : null}
       </div>
       {q.isPending && <Skeleton className="h-16" />}
       {q.error && (
@@ -1319,7 +1335,9 @@ function Excecoes({ ctx, u }: { ctx: ContextoGateway; u: Unidade }) {
       )}
       {q.data?.itens.length === 0 && (
         <p className="rounded-lg border border-base-200 bg-card px-3 py-6 text-center text-sm text-ink-500">
-          Nenhuma exceção neste período. Use Nova exceção para um feriado ou um horário especial.
+          {podeGerir
+            ? "Nenhuma exceção neste período. Use Nova exceção para um feriado ou um horário especial."
+            : "Nenhuma exceção neste período."}
         </p>
       )}
       {q.data?.itens.length ? (
@@ -1333,30 +1351,32 @@ function Excecoes({ ctx, u }: { ctx: ContextoGateway; u: Unidade }) {
                 {e.fechado ? "Fechado o dia inteiro" : e.faixas.map((f) => f.join("–")).join(", ")}
                 {e.motivo ? ` · ${e.motivo}` : ""}
               </p>
-              <span className="flex shrink-0 gap-1">
-                <Button
-                  size="sm"
-                  className="h-7 px-2 text-xs"
-                  variant="outline"
-                  disabled={g.busy}
-                  onClick={() => setForm(e)}
-                >
-                  Editar
-                </Button>
-                <Button
-                  size="sm"
-                  className="h-7 px-2 text-xs"
-                  variant="ghost"
-                  disabled={g.busy}
-                  onClick={() =>
-                    window.confirm(
-                      `Excluir exceção de ${dataCurta(e.data)}? A grade volta a valer.`,
-                    ) && g.salvar({ acao: "excluir_excecao", id: u.id, eid: e.id })
-                  }
-                >
-                  Excluir
-                </Button>
-              </span>
+              {podeGerir ? (
+                <span className="flex shrink-0 gap-1">
+                  <Button
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    variant="outline"
+                    disabled={g.busy}
+                    onClick={() => setForm(e)}
+                  >
+                    Editar
+                  </Button>
+                  <Button
+                    size="sm"
+                    className="h-7 px-2 text-xs"
+                    variant="ghost"
+                    disabled={g.busy}
+                    onClick={() =>
+                      window.confirm(
+                        `Excluir exceção de ${dataCurta(e.data)}? A grade volta a valer.`,
+                      ) && g.salvar({ acao: "excluir_excecao", id: u.id, eid: e.id })
+                    }
+                  >
+                    Excluir
+                  </Button>
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>
@@ -1364,15 +1384,16 @@ function Excecoes({ ctx, u }: { ctx: ContextoGateway; u: Unidade }) {
       <p className="text-xs text-ink-500">
         Fuso {u.fuso_efetivo}. Sem período, mostra de ontem em diante. Uma exceção não corta um
         turno que começou na véspera.
+        {!podeGerir ? " Só leitura: esta unidade não está no seu acesso de edição." : ""}
       </p>
-      {form && (
+      {form && podeGerir ? (
         <FormExcecao
           ctx={ctx}
           u={u}
           atual={form === "nova" ? null : form}
           fechar={() => setForm(null)}
         />
-      )}
+      ) : null}
     </div>
   );
 }

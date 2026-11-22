@@ -1,3 +1,20 @@
+## [2026-11-22 19:21] — UNI-SUP: supervisor edita horário da unidade
+- **Autor:** Auto
+- **Objetivo:** Supervisor grava horário/pausa/exceção só nas unidades dele (ESPEC_UNI_SUP).
+- **Arquivos alterados:**
+ - `src/lib/gateway/modulo.server.ts` + `.test.ts` — PUT horarios GEST→SUP
+ - `src/lib/gateway/gestao.ts` + `gestao.server.ts` — `pode_gerir` + mensagens 404/403
+ - `src/components/luxtia/GestaoUnidades.tsx` — UI por `pode_gerir`; texto “por dia”
+ - `src/lib/gateway/gestao.test.ts` — testes UNI-SUP
+ - `src/lib/gateway/erros.ts` — 403 unidades_invalidas/sem_unidade
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Escopo de edição vem do servidor; sem `pode_gerir` agenda/exceções só leitura; Editar dados segue gestor+.
+- **Decisões e justificativas:** Não mexer/implantar gateway; publicar painel só com UNI-SUP no ar.
+- **Comandos executados:** `bun test gestao + modulo` → 77 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** aguardar gateway UNI-SUP; depois `publicar-painel.sh`
+- **Próximos passos:** smoke Horários como supervisor na unidade do vínculo
+
 ## [2026-11-22 02:42] — Publicação PRIM1 no painel
 - **Autor:** Auto
 - **Objetivo:** Publicar PRIM1 após gateway no ar (`c1107ec`, inclui `dc88c48`).

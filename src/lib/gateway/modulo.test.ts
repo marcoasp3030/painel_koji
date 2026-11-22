@@ -1021,6 +1021,15 @@ describe("rotas do atendimento alcançam quem atende", () => {
     );
   });
 
+  test("UNI-SUP: supervisor grava horários; funcionário não", () => {
+    const grade = { seg: [["11:00", "15:00"]] };
+    autorizar("supervisor", "PUT", ["unidades", "uni_1", "horarios"], grade);
+    autorizar("gestor", "PUT", ["unidades", "uni_1", "horarios"], grade);
+    expect(() => autorizar("funcionario", "PUT", ["unidades", "uni_1", "horarios"], grade)).toThrow(
+      AcessoNegado,
+    );
+  });
+
   test("CONT2 LGPD: gestor+ exporta e anonimiza; supervisor não", () => {
     autorizar("gestor", "GET", ["contatos", "ct_1", "exportar"]);
     autorizar("gestor", "DELETE", ["contatos", "ct_1"], { confirmacao: "5511999999999" });

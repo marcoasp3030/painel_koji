@@ -242,6 +242,8 @@ export async function executarGestao(
           : []),
       ])
         r[k] = (u as unknown as Record<string, unknown>)[k];
+      // UNI-SUP: o navegador não decide o escopo — só o servidor marca pode_gerir.
+      r["pode_gerir"] = podeGerirUnidade(t.papel, t.unidades, u.codigo);
       return r;
     }
     const resultado =
@@ -254,11 +256,33 @@ export async function executarGestao(
   } catch (e) {
     if (e instanceof GatewayErro) {
       const campo = typeof e.detalhes["campo"] === "string" ? e.detalhes["campo"] : "corpo";
-      return erro(campo, mensagemParaUsuario(e));
+      return erro(campo, mensagemGestaoUnidade(e));
     }
     throw e;
   }
 }
+
+/** UNI-SUP: quem pode gravar horário/pausa/exceção nesta unidade (nunca o navegador). */
+export function podeGerirUnidade(
+  papel: string,
+  unidades: "*" | string[],
+  codigo: string | null | undefined,
+): boolean {
+  if (papel === "funcionario") return false;
+  if (unidades === "*") return true;
+  return Boolean(codigo && Array.isArray(unidades) && unidades.includes(codigo));
+}
+
+/** 404 / 403 de escopo de unidade (UNI-SUP) com frase clara. */
+export function mensagemGestaoUnidade(e: GatewayErro): string {
+  const motivo = e.detalhes["motivo"];
+  if (e.status === 403 && (motivo === "unidades_invalidas" || motivo === "sem_unidade"))
+    return "Seu usuário não tem unidade válida vinculada. Peça ao gestor para ajustar em Usuários.";
+  if (e.status === 404 || e.codigo === "NOT_FOUND")
+    return "Esta unidade não está no seu acesso.";
+  return mensagemParaUsuario(e);
+}
+
 function fusoAceito(v: string) {
   try {
     new Intl.DateTimeFormat("pt-BR", { timeZone: v });
@@ -308,7 +332,7 @@ async function operacoesEmLote(
       };
     } catch (e) {
       if (e instanceof AcessoNegado) throw e;
-      if (e instanceof GatewayErro) return erro("corpo", mensagemParaUsuario(e));
+      if (e instanceof GatewayErro) return erro("corpo", mensagemGestaoUnidade(e));
       throw e;
     }
   }
@@ -333,7 +357,7 @@ async function operacoesEmLote(
           ok: false,
           mensagem:
             e instanceof GatewayErro
-              ? mensagemParaUsuario(e)
+              ? mensagemGestaoUnidade(e)
               : "Não foi possível confirmar esta unidade.",
         });
       }
@@ -379,7 +403,7 @@ async function operacoesEmLote(
         ok: false,
         mensagem:
           e instanceof GatewayErro
-            ? mensagemParaUsuario(e)
+            ? mensagemGestaoUnidade(e)
             : "Não foi possível confirmar esta unidade.",
       });
     }

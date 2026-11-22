@@ -161,8 +161,15 @@ const AJUDA_POR_CAMPO: Record<string, string> = {
 
 /** Texto curto para o usuário: motivo real quando o gateway aponta o campo, e a espera em 429. */
 export function mensagemParaUsuario(erro: GatewayErro): string {
-  // Recurso de outra unidade chega como 404. Não confirma que existe nem fala em permissão.
+  // Recurso de outra unidade chega como 404. Em gestão de unidades a frase é mais clara
+  // (mensagemGestaoUnidade). Aqui mantém genérico para não vazar existência.
   if (erro.status === 404 || erro.codigo === "NOT_FOUND") return "Não encontrado.";
+  // UNI-SUP: X-Unidades inválido ou nenhum código existente na empresa.
+  if (
+    erro.status === 403 &&
+    (erro.detalhes["motivo"] === "unidades_invalidas" || erro.detalhes["motivo"] === "sem_unidade")
+  )
+    return "Seu usuário não tem unidade válida vinculada. Peça ao gestor para ajustar em Usuários.";
   if (erro.status === 409 && erro.detalhes["campo"] === "atribuida")
     return "Esta conversa está com outra pessoa. Transfira para você antes de responder.";
   if (erro.status === 409 && erro.detalhes["campo"] === "encerrada")

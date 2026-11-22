@@ -238,7 +238,8 @@ const REGRAS: Regra[] = [
     },
   },
   { metodo: "POST", caminho: ["unidades", "*", "reabrir"], papeis: SUP, corpo: semCorpo },
-  { metodo: "PUT", caminho: ["unidades", "*", "horarios"], papeis: GEST },
+  // UNI-SUP: supervisor grava horário só nas unidades dele (escopo no gateway).
+  { metodo: "PUT", caminho: ["unidades", "*", "horarios"], papeis: SUP },
   { metodo: "GET", caminho: ["unidades", "*", "taxas"], papeis: SUP },
   {
     metodo: "PUT",

@@ -1,7 +1,12 @@
 import { test, expect } from "bun:test";
-import { executarGestao } from "./gestao.server";
-import { criarModuloGateway } from "./modulo.server";
+import {
+  executarGestao,
+  mensagemGestaoUnidade,
+  podeGerirUnidade,
+} from "./gestao.server";
+import { criarModuloGateway, AcessoNegado } from "./modulo.server";
 import { criarClienteGateway } from "./cliente.server";
+import { GatewayErro } from "./erros";
 import {
   linhaSituacao,
   momentoNoFuso,
@@ -22,6 +27,7 @@ import {
   canalLigado,
   ehSoSalao,
   rotuloCanalVenda,
+  DIAS,
   UFS,
   type Situacao,
 } from "./gestao";
@@ -41,7 +47,7 @@ function chamadaUnidade(c: {
 async function montar(
   papel = "gestor",
   respostas: Response[] = [],
-  opts: { pedidos?: boolean } = {},
+  opts: { pedidos?: boolean; unidades?: "*" | string[] } = {},
 ) {
   const chamadas: {
     url: string;
@@ -49,6 +55,9 @@ async function montar(
     headers: HeadersInit | undefined;
     body: unknown;
   }[] = [];
+  const unidadesVinculo: "*" | string[] =
+    opts.unidades ??
+    (papel === "gestor" || papel === "plataforma" ? ("*" as const) : ["centro"]);
   const modulo = criarModuloGateway({
     carregarPerfil: async () => ({
       userId: "u",
@@ -59,9 +68,7 @@ async function montar(
           gatewayTenantId: "bykoji",
           ativo: true,
           admin: papel === "gestor",
-          ...(papel === "plataforma"
-            ? {}
-            : { papel, unidades: papel === "gestor" ? ("*" as const) : ["centro"] }),
+          ...(papel === "plataforma" ? {} : { papel, unidades: unidadesVinculo }),
         },
       ],
     }),
@@ -88,6 +95,7 @@ async function montar(
           Response.json({
             id: "uni",
             nome: "Teste",
+            codigo: "centro",
             horarios: { seg: [["12:00", "15:00"]] },
             situacao: s,
             taxa_entrega: 10,
@@ -702,4 +710,62 @@ test("CARD-LINK2: link_cardapio da unidade salva https e limpa com null", async 
     dados: { link_cardapio: "http://inseguro.test/x" },
   });
   expect(rRuim.ok).toBe(false);
+});
+
+test("UNI-SUP: supervisor salva horário na unidade dele; funcionário não", async () => {
+  const grade = Object.fromEntries(
+    DIAS.map((d) => [d, [["11:00", "14:00"], ["18:00", "22:00"]]]),
+  );
+  expect(problemaGrade(grade)).toBeNull(); // 14 turnos na semana, 2 por dia
+  const sup = await montar("supervisor");
+  const r = await executarGestao(sup.sessao, { acao: "horarios", id: "uni", grade, empresa: "bykoji" });
+  expect(r.ok).toBe(true);
+  expect(chamadaUnidade(sup)?.method).toBe("PUT");
+  expect(chamadaUnidade(sup)?.body).toEqual(grade);
+  const func = await montar("funcionario");
+  await expect(
+    executarGestao(func.sessao, { acao: "horarios", id: "uni", grade: {}, empresa: "bykoji" }),
+  ).rejects.toBeInstanceOf(AcessoNegado);
+});
+
+test("UNI-SUP: pode_gerir só nas unidades do vínculo; gestor em todas", async () => {
+  expect(podeGerirUnidade("funcionario", ["centro"], "centro")).toBe(false);
+  expect(podeGerirUnidade("supervisor", ["centro"], "centro")).toBe(true);
+  expect(podeGerirUnidade("supervisor", ["centro"], "jardim")).toBe(false);
+  expect(podeGerirUnidade("gestor", "*", "jardim")).toBe(true);
+  expect(podeGerirUnidade("plataforma", "*", "x")).toBe(true);
+
+  const lista = {
+    itens: [
+      { id: "u1", nome: "Centro", codigo: "centro", situacao: s, horarios: {} },
+      { id: "u2", nome: "Jardim", codigo: "jardim", situacao: s, horarios: {} },
+    ],
+  };
+  const c = await montar("supervisor", [Response.json(lista)], { unidades: ["centro"] });
+  const r = await executarGestao(c.sessao, { acao: "listar", empresa: "bykoji" });
+  expect(r.ok).toBe(true);
+  if (!r.ok) return;
+  const itens = (r.dados as { itens: { codigo: string; pode_gerir: boolean }[] }).itens;
+  expect(itens.find((u) => u.codigo === "centro")?.pode_gerir).toBe(true);
+  expect(itens.find((u) => u.codigo === "jardim")?.pode_gerir).toBe(false);
+});
+
+test("UNI-SUP: frases de 404 e 403 de escopo de unidade", () => {
+  expect(
+    mensagemGestaoUnidade(new GatewayErro({ codigo: "NOT_FOUND", status: 404 })),
+  ).toBe("Esta unidade não está no seu acesso.");
+  expect(
+    mensagemGestaoUnidade(
+      new GatewayErro({
+        codigo: "FORBIDDEN",
+        status: 403,
+        detalhes: { motivo: "unidades_invalidas" },
+      }),
+    ),
+  ).toBe("Seu usuário não tem unidade válida vinculada. Peça ao gestor para ajustar em Usuários.");
+  expect(
+    mensagemGestaoUnidade(
+      new GatewayErro({ codigo: "FORBIDDEN", status: 403, detalhes: { motivo: "sem_unidade" } }),
+    ),
+  ).toBe("Seu usuário não tem unidade válida vinculada. Peça ao gestor para ajustar em Usuários.");
 });

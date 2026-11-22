@@ -44,6 +44,11 @@ export type Unidade = {
   horarios?: Grade;
   situacao: Situacao;
   pausa_motivo?: string | null;
+  /**
+   * UNI-SUP: o servidor decide se dá para gravar horário/pausa/exceção nesta unidade.
+   * Gestor/plataforma: sempre; supervisor: código no vínculo; funcionário: nunca.
+   */
+  pode_gerir?: boolean;
 };
 export type Agenda = {
   fuso: string;
