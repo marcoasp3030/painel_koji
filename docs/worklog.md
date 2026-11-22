@@ -1,3 +1,14 @@
+## [2026-11-22 01:18] — Publicação BLOQ1 no painel
+- **Autor:** Auto
+- **Objetivo:** Publicar BLOQ1 (pedido “pode publicar”).
+- **Arquivos alterados:** —
+- **Resumo das mudanças:** Build + recreate; imagem `painel:14ae813…`; home 200.
+- **Decisões e justificativas:** Publicação pedida pelo usuário.
+- **Comandos executados:** `publicar-painel.sh` → OK; `up -d --force-recreate painel` → OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** Ctrl+F5
+- **Próximos passos:** smoke: ⋯ → Bloquear; Contatos → Bloqueados → Desbloquear
+
 ## [2026-11-22 01:15] — BLOQ1: bloquear cliente no painel
 - **Autor:** Auto
 - **Objetivo:** Bloquear na conversa; Contatos com aba Bloqueados e selo; desbloquear (gateway 2599330).
@@ -13,8 +24,8 @@
 - **Decisões e justificativas:** Contatos ainda não existia — criado com abas Todos/Bloqueados.
 - **Comandos executados:** bun test contato-bloquear + modulo → 51 OK
 - **Erros e resoluções:** —
-- **Pendências / TODO:** publicar quando pedido; routeTree no build
-- **Próximos passos:** smoke: ⋯ → Bloquear; Contatos → Bloqueados → Desbloquear
+- **Pendências / TODO:** —
+- **Próximos passos:** —
 
 ## [2026-11-22 00:28] — Publicação ATD-CAB no painel
 - **Autor:** Auto
