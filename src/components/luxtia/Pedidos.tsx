@@ -39,6 +39,7 @@ import {
   rotuloOrigemPedido,
   tempoDesde,
   textoAviso,
+  textoSeloPrimeiroPedido,
   whatsappPedido,
   type ContagemPedidos,
   type OrigemPedido,
@@ -91,6 +92,8 @@ type Filtros = {
   desde: string;
   ate: string;
   busca: string;
+  /** PRIM1: lista só pedidos com primeiro_pedido. */
+  soPrimeiro: boolean;
 };
 
 const VAZIO: Filtros = {
@@ -104,6 +107,7 @@ const VAZIO: Filtros = {
   desde: "",
   ate: "",
   busca: "",
+  soPrimeiro: false,
 };
 
 type IdColuna = (typeof COLUNAS_PEDIDO)[number]["id"];
@@ -226,6 +230,7 @@ export function Pedidos({ ctx, abrir }: { ctx: ContextoGateway; abrir?: string |
     ...(periodo.desde ? { desde: periodo.desde } : {}),
     ...(periodo.ate ? { ate: periodo.ate } : {}),
     ...(filtros.busca.trim().length >= 2 ? { busca: filtros.busca.trim() } : {}),
+    ...(filtros.soPrimeiro ? { primeiro: true } : {}),
   };
   const pausa = Boolean(periodo.erro) || !fuso.isFetched;
   const chaveEmpresa = ctx.empresa ?? "vinculada";
@@ -362,6 +367,7 @@ export function Pedidos({ ctx, abrir }: { ctx: ContextoGateway; abrir?: string |
     (filtros.unidade ? 1 : 0) +
     (filtros.modalidade ? 1 : 0) +
     (filtros.desde || filtros.ate ? 1 : 0) +
+    (filtros.soPrimeiro ? 1 : 0) +
     (visao === "lista" ? filtros.status.length : 0);
   const nomeUnidade = unidades.data?.itens.find((u) => u.codigo === filtros.unidade)?.nome;
 
@@ -511,6 +517,23 @@ export function Pedidos({ ctx, abrir }: { ctx: ContextoGateway; abrir?: string |
                   <option value="retirada">Retirada</option>
                 </select>
               </label>
+              <fieldset className="space-y-1 text-xs font-medium text-ink-500 sm:col-span-2">
+                <legend>Primeiro pedido</legend>
+                <div className="flex flex-wrap gap-1.5 pt-1" role="group" aria-label="Primeiro pedido">
+                  <button
+                    type="button"
+                    aria-pressed={filtros.soPrimeiro}
+                    onClick={() => setFiltros({ ...filtros, soPrimeiro: !filtros.soPrimeiro })}
+                    className={`inline-flex h-8 items-center rounded-full border px-3 text-xs font-medium transition-colors ${
+                      filtros.soPrimeiro
+                        ? "border-purple-800 bg-purple-800 text-white"
+                        : "border-base-200 text-ink-700 hover:bg-base-100"
+                    }`}
+                  >
+                    Só 1º pedido
+                  </button>
+                </div>
+              </fieldset>
               <label className="space-y-1 text-xs font-medium text-ink-500">
                 De
                 <input
@@ -618,6 +641,9 @@ export function Pedidos({ ctx, abrir }: { ctx: ContextoGateway; abrir?: string |
             <Ficha onTirar={() => setFiltros({ ...filtros, modalidade: "" })}>
               {filtros.modalidade === "delivery" ? "Entrega" : "Retirada"}
             </Ficha>
+          ) : null}
+          {filtros.soPrimeiro ? (
+            <Ficha onTirar={() => setFiltros({ ...filtros, soPrimeiro: false })}>Só 1º pedido</Ficha>
           ) : null}
           {filtros.desde || filtros.ate ? (
             <Ficha onTirar={() => setFiltros({ ...filtros, desde: "", ate: "" })}>
@@ -1038,6 +1064,23 @@ function Lista(p: PropsLista) {
   );
 }
 
+function SeloPrimeiroPedido({ pedido }: { pedido: PedidoLista }) {
+  const texto = textoSeloPrimeiroPedido(pedido);
+  if (!texto) return null;
+  return (
+    <span
+      className="inline-flex shrink-0 items-center rounded border border-gold-500/40 bg-gold-300/30 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-gold-700"
+      title={
+        pedido.primeiro_pedido
+          ? "Primeiro pedido deste cliente na empresa"
+          : "Primeiro pedido deste cliente nesta unidade"
+      }
+    >
+      {texto}
+    </span>
+  );
+}
+
 function SeloStatus({ status }: { status: StatusPedido }) {
   const tom = TOM_STATUS[status] ?? TOM_STATUS.concluido;
   return (
@@ -1160,6 +1203,7 @@ function CartaoPedido({
               #{pedido.numero}
             </span>
             <EtiquetaOrigemCanal origem={pedido.origem ?? null} canal={pedido.canal ?? null} />
+            <SeloPrimeiroPedido pedido={pedido} />
           </span>
           <span
             className={`inline-flex shrink-0 items-center gap-1 text-[11px] font-medium tabular-nums ${
@@ -1232,6 +1276,7 @@ function LinhaPedido({
       <span className="inline-flex min-w-0 items-center gap-1.5 font-semibold text-purple-800">
         #{pedido.numero}
         <EtiquetaOrigemCanal origem={pedido.origem ?? null} canal={pedido.canal ?? null} />
+        <SeloPrimeiroPedido pedido={pedido} />
       </span>
       <span className="text-right font-semibold md:order-last md:hidden">
         {reais(pedido.total)}
@@ -1409,6 +1454,7 @@ function Detalhe({
             {pedido ? (
               <EtiquetaOrigemCanal origem={pedido.origem ?? null} canal={pedido.canal ?? null} />
             ) : null}
+            {pedido ? <SeloPrimeiroPedido pedido={pedido} /> : null}
             <div className="ml-auto flex flex-wrap items-center gap-2">
               {pedido ? (
                 <Button

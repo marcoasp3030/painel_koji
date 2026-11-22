@@ -69,6 +69,8 @@ export type Conversa = {
   estado?: EstadoConversa;
   ultima?: UltimaMensagem | null;
   pedido_aberto?: { numero: string; status: string } | null;
+  /** PRIM1: true = ainda sem pedido que conta; null = empresa sem módulo de pedidos. */
+  cliente_novo?: boolean | null;
   /** FUP1-a: presente quando há follow-up agendado. */
   follow_up?: { estado: string; previsto_em: string | null } | null;
   etiquetas?: Etiqueta[];

@@ -225,6 +225,7 @@ function queryLista(d: Extract<PedidoEntrada, { acao: "listar" }>) {
     desde: d.desde,
     ate: d.ate,
     busca: d.busca,
+    ...(d.primeiro === undefined ? {} : { primeiro: d.primeiro ? "true" : "false" }),
     cursor: d.cursor ?? undefined,
     limite: d.limite ?? 50,
   };

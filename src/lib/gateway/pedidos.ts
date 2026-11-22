@@ -189,6 +189,8 @@ export const pedidoSchema = z.discriminatedUnion("acao", [
       desde: comFuso.optional(),
       ate: comFuso.optional(),
       busca: z.string().trim().min(2).max(100).optional(),
+      /** PRIM1: só 1º pedido na empresa (`true`) ou só os demais (`false`). */
+      primeiro: z.boolean().optional(),
       cursor: z.number().int().positive().nullable().optional(),
       limite: z.number().int().min(1).max(100).optional(),
     })
@@ -275,7 +277,21 @@ export type PedidoLista = {
   proximos_status?: string[];
   /** Clique errado: o passo de agora pode ser desfeito, voltando para este status. */
   voltar_para?: StatusPedido | null;
+  /** PRIM1: 1º pedido do cliente na empresa (null = pedido antigo sem cálculo). */
+  primeiro_pedido?: boolean | null;
+  /** PRIM1: 1º pedido deste cliente nesta unidade. */
+  primeiro_na_unidade?: boolean | null;
 };
+
+/** Texto do selo PRIM1 no cartão/detalhe; prioriza o 1º da empresa. */
+export function textoSeloPrimeiroPedido(p: {
+  primeiro_pedido?: boolean | null;
+  primeiro_na_unidade?: boolean | null;
+}): string | null {
+  if (p.primeiro_pedido === true) return "🆕 1º pedido";
+  if (p.primeiro_na_unidade === true) return "1º nesta unidade";
+  return null;
+}
 export type EventoPedido = {
   de: string | null;
   para: string;

@@ -243,6 +243,18 @@ function horaDaMensagem(iso: string | null) {
   });
 }
 
+/** PRIM1: cliente ainda sem pedido que conta. */
+function SeloClienteNovo() {
+  return (
+    <span
+      className="inline-flex shrink-0 items-center rounded border border-gold-500/40 bg-gold-300/30 px-1.5 py-px text-[10px] font-semibold uppercase tracking-wide text-gold-700"
+      title="Ainda sem pedido nesta empresa"
+    >
+      Cliente novo
+    </span>
+  );
+}
+
 function SeloEstado({ estado }: { estado: EstadoConversa }) {
   return (
     <span
@@ -1009,6 +1021,7 @@ const LinhaConversa = memo(function LinhaConversa({
       ? `Atendimento #${c.atendimento.numero} · ${ROTULO_ATENDIMENTO[c.atendimento.estado]}`
       : null,
     c.pedido_aberto ? `Pedido #${c.pedido_aberto.numero}` : null,
+    c.cliente_novo === true ? "Cliente novo" : null,
     c.follow_up?.estado === "agendado" ? "Follow-up agendado" : null,
     ...(c.etiquetas ?? []).map((e) => e.nome),
   ]
@@ -1072,6 +1085,7 @@ const LinhaConversa = memo(function LinhaConversa({
               ))}
             </span>
           ) : null}
+          {c.cliente_novo === true ? <SeloClienteNovo /> : null}
           {c.pedido_aberto ? (
             <ShoppingBag className="size-3.5 shrink-0 text-purple-700" aria-label="Pedido aberto" />
           ) : null}
@@ -1824,6 +1838,7 @@ function Atendimento({
                 <h2 className="min-w-0 truncate font-sans text-sm font-semibold leading-5 text-ink-900">
                   {titulo}
                 </h2>
+                {conversa.cliente_novo === true ? <SeloClienteNovo /> : null}
                 <SeloEstado estado={estado} />
               </div>
               <p className="flex min-w-0 items-center gap-x-1.5 truncate text-xs leading-4 text-ink-500">

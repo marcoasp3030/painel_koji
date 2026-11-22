@@ -1,3 +1,20 @@
+## [2026-11-22 02:22] — PRIM1: selos 1º pedido e Cliente novo
+- **Autor:** Auto
+- **Objetivo:** Selo/filtro de primeiro pedido e Cliente novo nas conversas (gateway dc88c48).
+- **Arquivos alterados:**
+ - `src/lib/gateway/pedidos.ts` + `pedidos.server.ts` — campos + filtro `primeiro` + `textoSeloPrimeiroPedido`
+ - `src/lib/gateway/prim1.test.ts` — criado
+ - `src/lib/gateway/conversas.ts` — `cliente_novo`
+ - `src/components/luxtia/Pedidos.tsx` — selo no cartão/lista/detalhe + filtro Só 1º pedido
+ - `src/components/luxtia/Conversas.tsx` — selo Cliente novo (lista + topo)
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** UI PRIM1 alinhada à ESPEC; query `primeiro=true` na listagem.
+- **Decisões e justificativas:** Selo da unidade só quando não é 1º da empresa; publicar após gateway `dc88c48`.
+- **Comandos executados:** `bun test prim1` → 1 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** gateway implant (suíte travou em retrato; retry em andamento); publicar painel depois
+- **Próximos passos:** smoke pedidos/conversas após implant + publish
+
 ## [2026-11-22 01:48] — Publicação CONT2 no painel
 - **Autor:** Auto
 - **Objetivo:** Publicar CONT2 após gateway `05362d3` no ar.

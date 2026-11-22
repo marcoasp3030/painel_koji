@@ -1,3 +1,9 @@
+## PRIM1: primeiro pedido / cliente novo (22/11/2026)
+
+- Pedido: campos `primeiro_pedido` e `primeiro_na_unidade`; selo **🆕 1º pedido** (ou **1º nesta unidade**) no cartão e no detalhe; filtro **Só 1º pedido** (`primeiro=true`).
+- Conversa: campo `cliente_novo`; selo **Cliente novo** na lista e no topo quando `true`.
+- Gateway `dc88c48` (ESPEC_PRIM1). Publicar o painel depois do implant do gateway.
+
 ## CONT2: tela Contatos completa (22/11/2026)
 
 - `/ia/contatos`: busca (300 ms), filtro de canal, ordem (recentes/nome), abas Todos | Bloqueados(n), tabela/cartões, painel lateral, Carregar mais.

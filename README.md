@@ -161,6 +161,10 @@ Tela cheia, com os avisos à esquerda e o editor à direita. O interruptor da li
 
 Na conversa aberta, gestor e plataforma veem **Excluir conversa** no menu de ações. Some da lista com o histórico até ali; se o cliente escrever de novo, volta só com as mensagens novas. Contrato: `gateway/docs/ESPEC_CONV_EXC.md`.
 
+## Primeiro pedido (PRIM1)
+
+No quadro e no detalhe do pedido, **🆕 1º pedido** marca o primeiro do cliente na empresa; se já pediu em outra unidade, aparece **1º nesta unidade**. Na lista, o filtro **Só 1º pedido**. Nas conversas, **Cliente novo** enquanto ainda não há pedido que conta. Contrato: `gateway/docs/ESPEC_PRIM1.md` (gateway `dc88c48`).
+
 ## Contatos
 
 Em **Contatos** (`/ia/contatos`), supervisor+ busca por nome/telefone, filtra canal, ordena (recentes ou nome), troca Todos | Bloqueados e abre o painel lateral. Clique ou ⋯: abrir conversa, editar nome, bloquear/desbloquear (supervisor+), exportar e anonimizar (gestor+). Contrato: `gateway/docs/ESPEC_CONT2.md` (gateway `05362d3`).
