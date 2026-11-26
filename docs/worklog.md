@@ -9,9 +9,9 @@
  - `instrucoes.md`, `README.md`
 - **Resumo das mudanças:** Causa do sumiço: wrap `overflow-y-auto`/`min-h-0` do VIS1 espremia a barra. Contas locais com metadata `sem_email`.
 - **Decisões e justificativas:** Gateway intacto; redefinição só via Trocar senha para sem e-mail.
-- **Comandos executados:** `bun test` usuario-local/entrada/usuarios/visao → 19 OK
+- **Comandos executados:** `bun test` usuario-local/entrada/usuarios/visao → 19 OK; `publicar-painel.sh` → `painel:62ddbef…`
 - **Erros e resoluções:** —
-- **Pendências / TODO:** publicar
+- **Pendências / TODO:** —
 - **Próximos passos:** smoke Novo usuário + login joao@empresa
 
 ## [2026-11-26 17:09] — VIS1: grade em Usuários da empresa
