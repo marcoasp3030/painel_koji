@@ -8,9 +8,9 @@
  - `instrucoes.md`, `README.md`
 - **Resumo das mudanças:** Gestor/supervisor em /equipe não veem a grade; edição da empresa sem a seção.
 - **Decisões e justificativas:** VisaoPorPapel, menu, rotas e 403 intactos; gateway intacto.
-- **Comandos executados:** `bun test visao` → 6 OK
+- **Comandos executados:** `bun test visao` → 6 OK; `publicar-painel.sh` + recreate → `painel:cf0683e…`
 - **Erros e resoluções:** —
-- **Pendências / TODO:** publicar
+- **Pendências / TODO:** —
 - **Próximos passos:** smoke em /equipe como plataforma
 
 ## [2026-11-26 16:56] — VIS1: visão por papel no painel
