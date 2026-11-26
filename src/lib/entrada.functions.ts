@@ -18,8 +18,6 @@ import { convitePorEmail } from "@/lib/acesso/convite";
 import { ipDoCliente } from "@/lib/ip-cliente";
 import { validarSenhaNova, SENHA_MAX, SENHA_MIN } from "@/lib/acesso/senha";
 
-const EMAIL = z.string().trim().email().max(200);
-
 function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
@@ -177,11 +175,35 @@ export const registrarLoginOk = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
-/** Sempre a mesma resposta ao cliente. */
+/** Sempre a mesma resposta ao cliente — exceto conta sem e-mail. */
 export const pedirRedefinicaoSenha = createServerFn({ method: "POST" })
-  .inputValidator((d: unknown) => z.object({ email: EMAIL }).parse(d))
+  .inputValidator((d: unknown) =>
+    z.object({ email: z.string().trim().min(3).max(200) }).parse(d),
+  )
   .handler(async ({ data }) => {
-    const email = data.email.trim().toLowerCase();
+    const { emailDeIdentificadorLogin, ehEmailInternoLocal, MSG_ESQUECI_SEM_EMAIL } = await import(
+      "@/lib/acesso/usuario-local"
+    );
+    const bruto = data.email.trim().toLowerCase();
+    const email = bruto.includes("@")
+      ? emailDeIdentificadorLogin(bruto)
+      : `${bruto}@luxbrain.local`;
+    if (ehEmailInternoLocal(email)) {
+      return { ok: true as const, mensagem: MSG_ESQUECI_SEM_EMAIL };
+    }
+    try {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: id } = await supabaseAdmin.rpc("usuario_id_por_email", { alvo: email });
+      if (id) {
+        const { data: auth } = await supabaseAdmin.auth.admin.getUserById(id as string);
+        const meta = (auth.user?.user_metadata ?? {}) as { sem_email?: boolean };
+        if (meta.sem_email === true) {
+          return { ok: true as const, mensagem: MSG_ESQUECI_SEM_EMAIL };
+        }
+      }
+    } catch {
+      /* segue o fluxo genérico */
+    }
     const comSmtp = convitePorEmail(process.env["SMTP_HOST"]);
     if (!comSmtp) {
       return { ok: true as const, mensagem: MSG_ESQUECI_SEM_SMTP };
@@ -295,6 +317,16 @@ export const gerarLinkRedefinicao = createServerFn({ method: "POST" })
       .maybeSingle();
     if (!vinculo && !sessao.perfil.superAdmin) {
       throw new Error("Usuário não encontrado nesta empresa.");
+    }
+    const { ehEmailInternoLocal, MSG_ESQUECI_SEM_EMAIL } = await import(
+      "@/lib/acesso/usuario-local"
+    );
+    if (vinculo && ehEmailInternoLocal(vinculo.email)) {
+      throw new Error(MSG_ESQUECI_SEM_EMAIL);
+    }
+    const { data: authAlvo } = await supabaseAdmin.auth.admin.getUserById(data.user_id);
+    if ((authAlvo.user?.user_metadata as { sem_email?: boolean } | undefined)?.sem_email) {
+      throw new Error(MSG_ESQUECI_SEM_EMAIL);
     }
     const userId = data.user_id;
     const agora = new Date().toISOString();

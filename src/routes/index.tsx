@@ -64,9 +64,15 @@ function destinoAposLogin() {
 }
 
 function emailNormalizado(identifier: string) {
-  return identifier.includes("@")
-    ? identifier.trim().toLowerCase()
-    : `${identifier.trim().toLowerCase()}@luxbrain.local`;
+  const t = identifier.trim().toLowerCase();
+  if (!t.includes("@")) return `${t}@luxbrain.local`;
+  // usuario@empresa (sem ponto no domínio) → e-mail interno da conta sem e-mail.
+  const i = t.indexOf("@");
+  const dominio = t.slice(i + 1);
+  if (dominio && !dominio.includes(".")) {
+    return `${t.slice(0, i)}@${dominio}.usuarios.luxbrain.local`;
+  }
+  return t;
 }
 
 const CAMPO =
@@ -254,10 +260,7 @@ function Login() {
     setAviso(null);
     setLoading(true);
     try {
-      const email = identifier.includes("@")
-        ? identifier.trim().toLowerCase()
-        : `${identifier.trim().toLowerCase()}@luxbrain.local`;
-      const r = await pedirRedef({ data: { email } });
+      const r = await pedirRedef({ data: { email: emailNormalizado(identifier) } });
       setAviso(r.mensagem);
     } catch {
       setError("Não foi possível pedir a redefinição agora.");
@@ -356,13 +359,13 @@ function Login() {
           ) : etapa === "esqueci" ? (
             <form onSubmit={(e) => void enviarEsqueci(e)} className="mt-8 space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="esqueci-email">E-mail</Label>
+                <Label htmlFor="esqueci-email">E-mail ou usuário</Label>
                 <Input
                   id="esqueci-email"
-                  type="email"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
-                  autoComplete="email"
+                  autoComplete="username"
+                  placeholder="joao@bykoji"
                   className={CAMPO}
                   required
                 />
@@ -435,14 +438,14 @@ function Login() {
           ) : (
             <form onSubmit={(e) => void handleSubmit(e)} className="mt-8 space-y-5">
               <div className="space-y-2">
-                <Label htmlFor="identifier">Usuário ou e-mail</Label>
+                <Label htmlFor="identifier">E-mail ou usuário</Label>
                 <Input
                   id="identifier"
                   value={identifier}
                   onChange={(e) => setIdentifier(e.target.value)}
                   autoComplete="username"
                   autoFocus
-                  placeholder="voce@empresa.com.br"
+                  placeholder="joao@bykoji"
                   className={CAMPO}
                   required
                 />

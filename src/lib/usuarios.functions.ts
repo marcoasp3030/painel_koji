@@ -28,12 +28,15 @@ const CODIGO = z.string().regex(/^[a-z0-9_]{1,40}$/);
 type LinhaUsuario = {
   id: string;
   user_id: string;
+  /** Na tela: e-mail real ou usuario@empresa (nunca o e-mail interno). */
   email: string;
   nome: string | null;
   papel: PapelAcesso;
   ativo: boolean;
   /** E-mail confirmado no GoTrue — sem isso o login falha. */
   email_confirmado: boolean;
+  /** Conta sem e-mail real (login por usuario@empresa). */
+  sem_email: boolean;
   unidades: string[];
   convidado_em: string | null;
   ultimo_acesso: string | null;
@@ -183,6 +186,7 @@ export const listarUsuarios = createServerFn({ method: "POST" })
             .in("tenant_user_id", ids)
         : { data: [] };
       const agora = new Date();
+      const { rotuloLoginLocal, ehEmailInternoLocal } = await import("@/lib/acesso/usuario-local");
       const usuarios: LinhaUsuario[] = [];
       for (const m of membros ?? []) {
         const papel = papelAcesso(m.papel_id ? porPapel.get(m.papel_id) : null) ?? "funcionario";
@@ -194,14 +198,27 @@ export const listarUsuarios = createServerFn({ method: "POST" })
           .filter((l) => l.tenant_user_id === m.id)
           .map((l) => l.unidade_codigo);
         const eu = m.user_id === sessao.perfil.userId;
+        const meta = (auth.user?.user_metadata ?? {}) as {
+          sem_email?: boolean;
+          usuario?: string;
+          empresa?: string;
+        };
+        const semEmail =
+          meta.sem_email === true || ehEmailInternoLocal(m.email) || Boolean(meta.usuario);
+        const emailTela = semEmail
+          ? meta.usuario && meta.empresa
+            ? `${meta.usuario}@${meta.empresa}`
+            : rotuloLoginLocal(m.email)
+          : m.email;
         usuarios.push({
           id: m.id,
           user_id: m.user_id,
-          email: m.email,
+          email: emailTela,
           nome: m.full_name,
           papel,
           ativo: m.ativo,
           email_confirmado: Boolean(auth.user?.email_confirmed_at),
+          sem_email: semEmail,
           unidades: unidadesDele,
           convidado_em: m.convidado_em,
           ultimo_acesso: auth.user?.last_sign_in_at ?? null,
@@ -427,6 +444,124 @@ export const criarUsuarioComSenha = createServerFn({ method: "POST" })
   });
 
 /**
+ * Cria conta sem e-mail real: login usuario@empresa e senha.
+ * Plataforma, gestor e supervisor (cada um só concede papel abaixo do seu).
+ */
+export const criarUsuarioSemEmail = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        empresa,
+        usuario: z.string().min(3).max(30),
+        nome: z.string().max(120).optional().nullable(),
+        papel: PAPEL_EMPRESA,
+        unidades: z.array(CODIGO).default([]),
+        senha: z.string().min(SENHA_MIN).max(SENHA_MAX),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const { t, tenant, supabaseAdmin, sessao } = await empresaDo(context, data.empresa);
+    if (!podeConceder(t.papel, data.papel)) throw new Error("Você não pode conceder este papel.");
+    if (!peloMenos(t.papel, "supervisor")) {
+      throw new Error("Seu acesso não inclui a gestão de usuários.");
+    }
+    if (data.papel !== "gestor" && data.unidades.length === 0) {
+      throw new Error("Escolha ao menos uma unidade.");
+    }
+    const {
+      emailInternoLocal,
+      MSG_USUARIO_REPETIDO,
+      validarNomeUsuario,
+    } = await import("@/lib/acesso/usuario-local");
+    const erroUsuario = validarNomeUsuario(data.usuario);
+    if (erroUsuario) throw new Error(erroUsuario);
+    const erroSenha = validarSenhaNova(data.senha);
+    if (erroSenha) throw new Error(erroSenha);
+    const existentes = await unidadesDaEmpresa(t);
+    conferirUnidades(t.unidades, data.unidades, existentes);
+
+    const usuario = data.usuario.trim().toLowerCase();
+    const email = emailInternoLocal(usuario, t.id);
+    const { data: existenteId } = await supabaseAdmin.rpc("usuario_id_por_email", { alvo: email });
+    if (existenteId) throw new Error(MSG_USUARIO_REPETIDO);
+
+    const { data: created, error } = await supabaseAdmin.auth.admin.createUser({
+      email,
+      password: data.senha,
+      email_confirm: true,
+      user_metadata: {
+        full_name: data.nome ?? null,
+        sem_email: true,
+        usuario,
+        empresa: t.id,
+      },
+    });
+    if (error || !created?.user) {
+      const msg = error?.message ?? "Não foi possível criar a conta.";
+      if (/already|exists|registered|duplicate/i.test(msg)) throw new Error(MSG_USUARIO_REPETIDO);
+      throw new Error(msg);
+    }
+    const usuarioId = created.user.id;
+
+    const { data: ja } = await supabaseAdmin
+      .from("tenant_users")
+      .select("id")
+      .eq("tenant_id", tenant.id)
+      .eq("user_id", usuarioId)
+      .maybeSingle();
+    if (ja) {
+      await supabaseAdmin.auth.admin.deleteUser(usuarioId);
+      throw new Error(MSG_USUARIO_REPETIDO);
+    }
+
+    const papelId = await papelSistema(supabaseAdmin, data.papel);
+    const { data: criado, error: erroVinculo } = await supabaseAdmin
+      .from("tenant_users")
+      .insert({
+        tenant_id: tenant.id,
+        user_id: usuarioId,
+        email,
+        full_name: data.nome ?? null,
+        is_tenant_admin: data.papel === "gestor",
+        papel_id: papelId,
+        ativo: true,
+        convidado_em: new Date().toISOString(),
+      })
+      .select("id")
+      .single();
+    if (erroVinculo || !criado) {
+      await supabaseAdmin.auth.admin.deleteUser(usuarioId);
+      throw new Error(erroVinculo?.message ?? "Não foi possível gravar o acesso.");
+    }
+    await supabaseAdmin.from("user_roles").upsert(
+      {
+        user_id: usuarioId,
+        role: data.papel === "gestor" ? "tenant_admin" : "tenant_user",
+      },
+      { onConflict: "user_id,role" },
+    );
+    if (data.papel !== "gestor") {
+      await supabaseAdmin.from("usuario_unidades").insert(
+        data.unidades.map((unidade_codigo) => ({
+          tenant_user_id: criado.id,
+          unidade_codigo,
+        })),
+      );
+    }
+
+    const { auditarPainel } = await import("./gateway/painel.server");
+    await auditarPainel(sessao, {
+      tenantId: tenant.id,
+      action: "Criação de usuário sem e-mail",
+      target: `${usuario}@${t.id}`,
+      detail: data.papel,
+    });
+    return { ok: true as const, user_id: usuarioId, login: `${usuario}@${t.id}` };
+  });
+
+/**
  * Confirma o e-mail, ativa o vínculo e, se informada, grava a senha —
  * a pessoa já consegue entrar sem passar pelo link do convite.
  */
@@ -645,6 +780,12 @@ export const reenviarConvite = createServerFn({ method: "POST" })
         aviso: "Esta conta não recebe link de convite.",
         link: null,
       };
+    }
+    const { ehEmailInternoLocal, MSG_ESQUECI_SEM_EMAIL } = await import(
+      "@/lib/acesso/usuario-local"
+    );
+    if (ehEmailInternoLocal(row.email)) {
+      return { ok: false as const, aviso: MSG_ESQUECI_SEM_EMAIL, link: null };
     }
     const { auditarPainel } = await import("./gateway/painel.server");
     if (convitePorEmail(process.env["SMTP_HOST"])) {

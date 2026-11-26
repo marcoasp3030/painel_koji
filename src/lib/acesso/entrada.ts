@@ -38,7 +38,7 @@ export function mensagemBloqueio(bloqueadoAte: string, agora = new Date()) {
   return `Muitas tentativas. Tente de novo em ${minutosRestantes(bloqueadoAte, agora)} minutos.`;
 }
 
-export const MSG_LOGIN_ERRO = "E-mail ou senha incorretos.";
+export const MSG_LOGIN_ERRO = "E-mail, usuário ou senha incorretos.";
 export const MSG_ESQUECI =
   "Se o e-mail existir, enviamos um link.";
 export const MSG_ESQUECI_SEM_SMTP =

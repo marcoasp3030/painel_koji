@@ -1,3 +1,19 @@
+## [2026-11-26 19:00] — /equipe: layout Novo usuário + conta sem e-mail
+- **Autor:** Auto
+- **Objetivo:** Restaurar criação de usuários; permitir criar sem e-mail (usuario@empresa).
+- **Arquivos alterados:**
+ - `equipe.tsx` — abas Usuários | Visão (plataforma); lista sem wrap overflow
+ - `Usuarios.tsx` + `usuarios.functions.ts` — modo sem e-mail; `criarUsuarioSemEmail`; lista/selo
+ - `usuario-local.ts` + `.test.ts` — e-mail interno e login
+ - `index.tsx` + `entrada.functions.ts` — login/esqueci para usuario@empresa
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Causa do sumiço: wrap `overflow-y-auto`/`min-h-0` do VIS1 espremia a barra. Contas locais com metadata `sem_email`.
+- **Decisões e justificativas:** Gateway intacto; redefinição só via Trocar senha para sem e-mail.
+- **Comandos executados:** `bun test` usuario-local/entrada/usuarios/visao → 19 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar
+- **Próximos passos:** smoke Novo usuário + login joao@empresa
+
 ## [2026-11-26 17:09] — VIS1: grade em Usuários da empresa
 - **Autor:** Auto
 - **Objetivo:** Mover "Visão por papel" de empresas.index para `/equipe` (só plataforma).

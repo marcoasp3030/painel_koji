@@ -1,6 +1,12 @@
+## Usuário sem e-mail + layout /equipe (26/11/2026)
+
+- **Layout:** em `/equipe`, lista e "Novo usuário" voltaram ao layout cheio; a plataforma vê **Visão por papel** numa aba separada (o wrap `overflow-y-auto` do VIS1 escondia a barra).
+- **Sem e-mail:** opção no formulário (nome, usuario 3–30 `[a-z0-9._-]`, senha). Auth: `<usuario>@<gateway_tenant_id>.usuarios.luxbrain.local`, `sem_email` no metadata. Único por empresa. Plataforma/gestor/supervisor (papéis como hoje).
+- Login: "E-mail ou usuário"; `usuario@empresa` → e-mail interno. Lista mostra `usuario@empresa` + selo; sem convite/link de redefinição. Esqueci: "Peça ao gestor para trocar sua senha".
+
 ## VIS1: visão por papel (26/11/2026)
 
-- Admin da plataforma, **Usuários da empresa** (`/equipe`): seção **Visão por papel** (grade telas × Gestor/Supervisor/Funcionário), só com empresa escolhida. Gestor/supervisor não veem a grade. Só desmarca o que está no padrão; Salvar / Voltar ao padrão (`PUT …/visao`).
+- Admin da plataforma, **Usuários da empresa** (`/equipe`): aba **Visão por papel** (grade telas × Gestor/Supervisor/Funcionário), só com empresa escolhida. Gestor/supervisor não veem a grade. Só desmarca o que está no padrão; Salvar / Voltar ao padrão (`PUT …/visao`).
 - Menu (gestor/supervisor/funcionário): além de `papeis`, filtra por `minhas` do `GET …/visao`. Se o GET falhar, não esconde nada a mais.
 - Rotas com `telaVisao`: endereço direto bloqueado com a mensagem fixa; gateway 403 `tela_oculta` usa a mesma frase.
 - **Usuários** (`/equipe`): bloqueio só no painel (`exigirTelaVisao` nas funções de servidor).

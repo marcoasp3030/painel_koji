@@ -163,7 +163,11 @@ Na conversa aberta, gestor e plataforma veem **Excluir conversa** no menu de aç
 
 ## Visão por papel (VIS1)
 
-Em **Usuários da empresa** (`/equipe`), o admin da plataforma (com empresa escolhida) vê a seção **Visão por papel** e define quais telas gestor, supervisor e funcionário veem — só dá para tirar do padrão. Gestor e supervisor não veem essa grade. O menu e o endereço direto respeitam a lista `minhas`; se o gateway responder 403 `tela_oculta`, aparece a mesma mensagem. Usuários é bloqueado no próprio painel. Contrato: `gateway/docs/ESPEC_VIS1.md` (gateway `1db5fb7`).
+Em **Usuários da empresa** (`/equipe`), o admin da plataforma (com empresa escolhida) tem a aba **Visão por papel** e define quais telas gestor, supervisor e funcionário veem — só dá para tirar do padrão. Gestor e supervisor não veem essa aba. O menu e o endereço direto respeitam a lista `minhas`; se o gateway responder 403 `tela_oculta`, aparece a mesma mensagem. Usuários é bloqueado no próprio painel. Contrato: `gateway/docs/ESPEC_VIS1.md` (gateway `1db5fb7`).
+
+## Usuário sem e-mail
+
+Em **Novo usuário**, dá para criar com nome, nome de usuário e senha (sem e-mail). O login é `usuario@empresa` (ex.: `joao@bykoji`); o nome de usuário é único por empresa. Quem não tem e-mail não recebe link de recuperação — o gestor troca a senha na tela.
 
 ## Horário da unidade (UNI-SUP)
 

@@ -38,12 +38,15 @@ import {
 export type UsuarioLinha = {
   id: string;
   user_id: string;
+  /** E-mail real ou usuario@empresa (nunca o interno). */
   email: string;
   nome: string | null;
   papel: PapelAcesso;
   ativo: boolean;
   /** Sem confirmação o login falha mesmo com senha. */
   email_confirmado?: boolean;
+  /** Conta sem e-mail: login por usuario@empresa. */
+  sem_email?: boolean;
   unidades: string[];
   convidado_em: string | null;
   ultimo_acesso: string | null;
@@ -100,6 +103,7 @@ export function UsuariosTela({
   convitePorEmail = false,
   onConvidar,
   onCriarComSenha,
+  onCriarSemEmail,
   onAlterar,
   onReenviar,
   onRevogar,
@@ -124,6 +128,10 @@ export function UsuariosTela({
   ) => void;
   onCriarComSenha: (
     d: { email: string; nome: string; papel: Papel; unidades: string[]; senha: string },
+    pronto: () => void,
+  ) => void;
+  onCriarSemEmail: (
+    d: { usuario: string; nome: string; papel: Papel; unidades: string[]; senha: string },
     pronto: () => void,
   ) => void;
   onAlterar: (
@@ -275,6 +283,7 @@ export function UsuariosTela({
               convitePorEmail={convitePorEmail}
               convidar={(d) => onConvidar(d, () => setConvidando(false))}
               criarComSenha={(d) => onCriarComSenha(d, () => setConvidando(false))}
+              criarSemEmail={(d) => onCriarSemEmail(d, () => setConvidando(false))}
             />
           ) : null}
         </SheetContent>
@@ -329,11 +338,16 @@ function LinhaUsuario({
         <span className="block truncate text-sm font-medium text-ink-900">
           {nomeDe(u)}
           {u.eu ? <span className="ml-1.5 text-xs font-normal text-ink-500">você</span> : null}
-          {u.email_confirmado === false ? (
+          {u.sem_email ? (
+            <span className="ml-1.5 text-xs font-normal text-ink-500">sem e-mail</span>
+          ) : null}
+          {u.email_confirmado === false && !u.sem_email ? (
             <span className="ml-1.5 text-xs font-normal text-amber-800">sem confirmação</span>
           ) : null}
         </span>
-        {u.nome ? <span className="block truncate text-xs text-ink-500">{u.email}</span> : null}
+        {u.nome || u.sem_email ? (
+          <span className="block truncate text-xs text-ink-500">{u.email}</span>
+        ) : null}
       </span>
       <ChevronRight className="size-4 text-ink-300 lg:order-last" aria-hidden />
       <span className="max-lg:col-span-2 max-lg:mt-0.5 lg:contents">
@@ -503,6 +517,7 @@ function FormNovoUsuario({
   convitePorEmail,
   convidar,
   criarComSenha,
+  criarSemEmail,
 }: {
   papeis: Papel[];
   unidades: Unidade[];
@@ -517,57 +532,50 @@ function FormNovoUsuario({
     unidades: string[];
     senha: string;
   }) => void;
+  criarSemEmail: (d: {
+    usuario: string;
+    nome: string;
+    papel: Papel;
+    unidades: string[];
+    senha: string;
+  }) => void;
 }) {
+  type Modo = "senha" | "convite" | "sem_email";
   const [email, setEmail] = useState("");
+  const [usuario, setUsuario] = useState("");
   const [nome, setNome] = useState("");
   const [papel, setPapel] = useState<Papel>(papeis[papeis.length - 1] ?? "funcionario");
   const [escolhidas, setEscolhidas] = useState<string[]>([]);
-  const [modo, setModo] = useState<"senha" | "convite">(podeDefinirSenha ? "senha" : "convite");
+  const [modo, setModo] = useState<Modo>(podeDefinirSenha ? "senha" : "sem_email");
   const [senha, setSenha] = useState("");
+  const [confirma, setConfirma] = useState("");
   const gestor = papel === "gestor";
   const faltaUnidade = !gestor && escolhidas.length === 0;
-  const comSenha = podeDefinirSenha && modo === "senha";
+  const comSenhaEmail = podeDefinirSenha && modo === "senha";
+  const semEmail = modo === "sem_email";
+  const senhaOk = Boolean(senha) && (!semEmail || senha === confirma);
   return (
     <form
       className="flex min-h-0 flex-1 flex-col"
       onSubmit={(e) => {
         e.preventDefault();
         if (faltaUnidade) return;
-        const base = { email, nome, papel, unidades: gestor ? [] : escolhidas };
-        if (comSenha) criarComSenha({ ...base, senha });
+        const unidadesFinais = gestor ? [] : escolhidas;
+        if (semEmail) {
+          if (senha !== confirma) return;
+          criarSemEmail({ usuario, nome, papel, unidades: unidadesFinais, senha });
+          return;
+        }
+        const base = { email, nome, papel, unidades: unidadesFinais };
+        if (comSenhaEmail) criarComSenha({ ...base, senha });
         else convidar(base);
       }}
     >
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
-        <label className="block text-sm font-medium text-ink-900">
-          E-mail
-          <Input
-            className="mt-1 font-normal"
-            type="email"
-            required
-            autoFocus
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-        </label>
-        <label className="block text-sm font-medium text-ink-900">
-          Nome
-          <Input
-            className="mt-1 font-normal"
-            value={nome}
-            onChange={(e) => setNome(e.target.value)}
-          />
-        </label>
-        <EscolhaPapel papeis={papeis} valor={papel} mudar={setPapel} />
-        {gestor ? (
-          <p className="text-sm text-ink-500">O gestor acessa todas as unidades.</p>
-        ) : (
-          <EscolhaUnidades unidades={unidades} valor={escolhidas} mudar={setEscolhidas} />
-        )}
-        {podeDefinirSenha ? (
-          <fieldset className="space-y-2">
-            <legend className="text-sm font-medium text-ink-900">Senha de acesso</legend>
-            <div className="flex flex-wrap gap-1.5">
+        <fieldset className="space-y-2">
+          <legend className="text-sm font-medium text-ink-900">Como criar</legend>
+          <div className="flex flex-wrap gap-1.5">
+            {podeDefinirSenha ? (
               <button
                 type="button"
                 role="radio"
@@ -579,43 +587,113 @@ function FormNovoUsuario({
                     : "border-base-200 bg-card text-ink-700"
                 }`}
               >
-                Definir agora
+                Com e-mail e senha
               </button>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={modo === "convite"}
-                onClick={() => setModo("convite")}
-                className={`h-8 rounded-md border px-3 text-sm ${
-                  modo === "convite"
-                    ? "border-purple-700 bg-purple-50 font-medium text-purple-800"
-                    : "border-base-200 bg-card text-ink-700"
-                }`}
-              >
-                Convite (pessoa define)
-              </button>
-            </div>
-            {modo === "senha" ? (
-              <>
-                <CampoSenha
-                  id="novo-usuario-senha"
-                  label="Senha inicial"
-                  value={senha}
-                  onChange={setSenha}
-                  autoComplete="new-password"
-                  required
-                  minLength={12}
-                />
-                <MedidorSenha senha={senha} />
-              </>
-            ) : (
-              <p className="text-xs text-ink-500">
-                {convitePorEmail
-                  ? "O convite chega por e-mail; a senha não é definida aqui."
-                  : "O link do convite aparece uma vez, vale 24 horas e pode ser revogado."}
-              </p>
-            )}
-          </fieldset>
+            ) : null}
+            <button
+              type="button"
+              role="radio"
+              aria-checked={modo === "sem_email"}
+              onClick={() => setModo("sem_email")}
+              className={`h-8 rounded-md border px-3 text-sm ${
+                modo === "sem_email"
+                  ? "border-purple-700 bg-purple-50 font-medium text-purple-800"
+                  : "border-base-200 bg-card text-ink-700"
+              }`}
+            >
+              Sem e-mail (usuário e senha)
+            </button>
+            <button
+              type="button"
+              role="radio"
+              aria-checked={modo === "convite"}
+              onClick={() => setModo("convite")}
+              className={`h-8 rounded-md border px-3 text-sm ${
+                modo === "convite"
+                  ? "border-purple-700 bg-purple-50 font-medium text-purple-800"
+                  : "border-base-200 bg-card text-ink-700"
+              }`}
+            >
+              Convite por e-mail
+            </button>
+          </div>
+        </fieldset>
+
+        <label className="block text-sm font-medium text-ink-900">
+          Nome
+          <Input
+            className="mt-1 font-normal"
+            required
+            autoFocus={semEmail}
+            value={nome}
+            onChange={(e) => setNome(e.target.value)}
+          />
+        </label>
+
+        {semEmail ? (
+          <label className="block text-sm font-medium text-ink-900">
+            Nome de usuário
+            <Input
+              className="mt-1 font-normal"
+              required
+              pattern="[a-z0-9._-]{3,30}"
+              title="3 a 30 caracteres: letras minúsculas, números, ponto, hífen ou sublinhado"
+              autoComplete="off"
+              value={usuario}
+              onChange={(e) => setUsuario(e.target.value.toLowerCase())}
+            />
+            <span className="mt-1 block text-xs font-normal text-ink-500">
+              Login: usuario@empresa (único nesta empresa).
+            </span>
+          </label>
+        ) : (
+          <label className="block text-sm font-medium text-ink-900">
+            E-mail
+            <Input
+              className="mt-1 font-normal"
+              type="email"
+              required
+              autoFocus={!semEmail}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+            />
+          </label>
+        )}
+
+        <EscolhaPapel papeis={papeis} valor={papel} mudar={setPapel} />
+        {gestor ? (
+          <p className="text-sm text-ink-500">O gestor acessa todas as unidades.</p>
+        ) : (
+          <EscolhaUnidades unidades={unidades} valor={escolhidas} mudar={setEscolhidas} />
+        )}
+
+        {comSenhaEmail || semEmail ? (
+          <div className="space-y-2">
+            <CampoSenha
+              id="novo-usuario-senha"
+              label={semEmail ? "Senha" : "Senha inicial"}
+              value={senha}
+              onChange={setSenha}
+              autoComplete="new-password"
+              required
+              minLength={12}
+            />
+            <MedidorSenha senha={senha} />
+            {semEmail ? (
+              <CampoSenha
+                id="novo-usuario-confirma"
+                label="Confirmar senha"
+                value={confirma}
+                onChange={setConfirma}
+                autoComplete="new-password"
+                required
+                minLength={12}
+              />
+            ) : null}
+            {semEmail && confirma && senha !== confirma ? (
+              <p className="text-xs text-destructive">As senhas não conferem.</p>
+            ) : null}
+          </div>
         ) : (
           <p className="text-xs text-ink-500">
             {convitePorEmail
@@ -628,8 +706,16 @@ function FormNovoUsuario({
         {faltaUnidade ? (
           <p className="mr-auto text-xs text-ink-500">Escolha ao menos uma unidade.</p>
         ) : null}
-        <Button type="submit" disabled={ocupado || faltaUnidade || (comSenha && !senha)}>
-          {comSenha ? "Criar usuário" : "Enviar convite"}
+        <Button
+          type="submit"
+          disabled={
+            ocupado ||
+            faltaUnidade ||
+            ((comSenhaEmail || semEmail) && !senhaOk) ||
+            (semEmail && !usuario.trim())
+          }
+        >
+          {modo === "convite" ? "Enviar convite" : "Criar usuário"}
         </Button>
       </div>
     </form>
@@ -707,16 +793,21 @@ function PainelUsuario({
     <>
       <SheetHeader className="border-b border-base-200 px-4 py-3 text-left">
         <SheetTitle className="truncate pr-6">{nomeDe(u)}</SheetTitle>
-        <SheetDescription className="truncate">{u.email}</SheetDescription>
+        <SheetDescription className="truncate">
+          {u.email}
+          {u.sem_email ? " · sem e-mail" : ""}
+        </SheetDescription>
       </SheetHeader>
       {aviso}
       <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4">
         <dl className="grid grid-cols-[110px_1fr] gap-y-1 text-sm">
           <dt className="text-ink-500">Situação</dt>
           <dd className="text-ink-900">{ROTULO_SITUACAO[situacaoUsuario(u)]}</dd>
-          <dt className="text-ink-500">E-mail</dt>
+          <dt className="text-ink-500">{u.sem_email ? "Login" : "E-mail"}</dt>
           <dd className="text-ink-900">
-            {emailOk ? (
+            {u.sem_email ? (
+              u.email
+            ) : emailOk ? (
               "Confirmado"
             ) : (
               <span className="text-amber-800">Pendente — a pessoa ainda não consegue entrar</span>
@@ -870,7 +961,7 @@ function PainelUsuario({
                   {trocandoSenha ? "Cancelar senha" : "Trocar senha"}
                 </Button>
               ) : null}
-              {podeRedefinirSenha ? (
+              {podeRedefinirSenha && !u.sem_email ? (
                 <Button
                   variant="outline"
                   size="sm"
@@ -880,7 +971,7 @@ function PainelUsuario({
                   Link de nova senha
                 </Button>
               ) : null}
-              {!u.ultimo_acesso || u.convitePendente ? (
+              {!u.sem_email && (!u.ultimo_acesso || u.convitePendente) ? (
                 <Button
                   variant="outline"
                   size="sm"
@@ -890,7 +981,7 @@ function PainelUsuario({
                   {convitePorEmail ? "Reenviar convite" : "Gerar novo link"}
                 </Button>
               ) : null}
-              {u.convitePendente ? (
+              {!u.sem_email && u.convitePendente ? (
                 <Button
                   variant="outline"
                   size="sm"
@@ -899,6 +990,11 @@ function PainelUsuario({
                 >
                   Revogar convite
                 </Button>
+              ) : null}
+              {u.sem_email ? (
+                <p className="w-full text-xs text-ink-500">
+                  Conta sem e-mail: troque a senha aqui. Não há convite nem link de redefinição.
+                </p>
               ) : null}
             </div>
             {trocandoSenha && podeDefinirSenha ? (

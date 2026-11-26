@@ -6,12 +6,14 @@ import { toast } from "sonner";
 import { PaginaGateway, type ContextoGateway } from "@/components/luxtia/Gateway";
 import { UsuariosTela } from "@/components/luxtia/Usuarios";
 import { VisaoPorPapel } from "@/components/luxtia/VisaoPorPapel";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { peloMenos } from "@/lib/acesso/papeis";
 import { gerarLinkRedefinicao } from "@/lib/entrada.functions";
 import {
   alterarUsuario,
   convidarUsuario,
   criarUsuarioComSenha,
+  criarUsuarioSemEmail,
   definirSenhaUsuario,
   liberarAcessoUsuario,
   listarUsuarios,
@@ -50,6 +52,7 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
   const listar = useServerFn(listarUsuarios);
   const convidar = useServerFn(convidarUsuario);
   const criarSenha = useServerFn(criarUsuarioComSenha);
+  const criarLocal = useServerFn(criarUsuarioSemEmail);
   const definirSenha = useServerFn(definirSenhaUsuario);
   const liberar = useServerFn(liberarAcessoUsuario);
   const alterar = useServerFn(alterarUsuario);
@@ -64,6 +67,7 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
   });
   const invalida = () => cache.invalidateQueries({ queryKey: ["usuarios", ctx.empresa] });
   const podeSenha = peloMenos(q.data?.papel, "gestor");
+  const comVisao = ctx.papel === "plataforma" && Boolean(ctx.empresa);
 
   const criar = useMutation({
     mutationFn: (d: {
@@ -90,6 +94,20 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
     }) => criarSenha({ data: { ...d, empresa: ctx.empresa } }),
     onSuccess: () => {
       toast.success("Usuário criado com senha.");
+      void invalida();
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+  const criarSemEmail = useMutation({
+    mutationFn: (d: {
+      usuario: string;
+      nome: string;
+      papel: "gestor" | "supervisor" | "funcionario";
+      unidades: string[];
+      senha: string;
+    }) => criarLocal({ data: { ...d, empresa: ctx.empresa } }),
+    onSuccess: () => {
+      toast.success("Usuário criado.");
       void invalida();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -164,51 +182,66 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
         {q.error.message}
       </p>
     );
+
+  const lista = (
+    <UsuariosTela
+      concediveis={q.data.concediveis}
+      podeRedefinirSenha={podeSenha}
+      podeDefinirSenha={podeSenha}
+      unidades={q.data.unidades}
+      usuarios={q.data.usuarios}
+      ocupado={
+        criar.isPending ||
+        criarComSenha.isPending ||
+        criarSemEmail.isPending ||
+        mudar.isPending ||
+        deNovo.isPending ||
+        revogarUm.isPending ||
+        novaSenha.isPending ||
+        senhaDireta.isPending ||
+        liberarAcesso.isPending
+      }
+      aviso={aviso}
+      linkConvite={link}
+      convitePorEmail={q.data.convitePorEmail}
+      onConvidar={(d, pronto) => criar.mutate(d, { onSuccess: pronto })}
+      onCriarComSenha={(d, pronto) => criarComSenha.mutate(d, { onSuccess: pronto })}
+      onCriarSemEmail={(d, pronto) => criarSemEmail.mutate(d, { onSuccess: pronto })}
+      onAlterar={(d, pronto) => mudar.mutate(d, { onSuccess: pronto })}
+      onReenviar={(id) => deNovo.mutate(id)}
+      onRevogar={(id) => revogarUm.mutate(id)}
+      onRedefinirSenha={(userId) => novaSenha.mutate(userId)}
+      onDefinirSenha={(d, pronto) => senhaDireta.mutate(d, { onSuccess: pronto })}
+      onLiberarAcesso={(d, pronto) => liberarAcesso.mutate(d, { onSuccess: pronto })}
+      onFecharLink={() => {
+        setLink(null);
+        setAviso(null);
+      }}
+    />
+  );
+
+  // VIS1: abas só para a plataforma — a lista volta ao layout cheio (como antes do cf0683e).
+  if (!comVisao) return lista;
+
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
-      <div className="flex min-h-0 flex-1 flex-col">
-        <UsuariosTela
-          concediveis={q.data.concediveis}
-          podeRedefinirSenha={podeSenha}
-          podeDefinirSenha={podeSenha}
-          unidades={q.data.unidades}
-          usuarios={q.data.usuarios}
-          ocupado={
-            criar.isPending ||
-            criarComSenha.isPending ||
-            mudar.isPending ||
-            deNovo.isPending ||
-            revogarUm.isPending ||
-            novaSenha.isPending ||
-            senhaDireta.isPending ||
-            liberarAcesso.isPending
-          }
-          aviso={aviso}
-          linkConvite={link}
-          convitePorEmail={q.data.convitePorEmail}
-          onConvidar={(d, pronto) => criar.mutate(d, { onSuccess: pronto })}
-          onCriarComSenha={(d, pronto) => criarComSenha.mutate(d, { onSuccess: pronto })}
-          onAlterar={(d, pronto) => mudar.mutate(d, { onSuccess: pronto })}
-          onReenviar={(id) => deNovo.mutate(id)}
-          onRevogar={(id) => revogarUm.mutate(id)}
-          onRedefinirSenha={(userId) => novaSenha.mutate(userId)}
-          onDefinirSenha={(d, pronto) => senhaDireta.mutate(d, { onSuccess: pronto })}
-          onLiberarAcesso={(d, pronto) => liberarAcesso.mutate(d, { onSuccess: pronto })}
-          onFecharLink={() => {
-            setLink(null);
-            setAviso(null);
-          }}
-        />
-      </div>
-      {ctx.papel === "plataforma" && ctx.empresa ? (
-        <section className="shrink-0 bg-card px-4 pb-4" aria-label="Visão por papel">
-          <p className="pt-3 text-xs text-ink-500">
-            Escolha quais telas gestor, supervisor e funcionário veem nesta empresa. Só dá para
-            tirar telas do padrão.
-          </p>
-          <VisaoPorPapel empresa={ctx.empresa} />
-        </section>
-      ) : null}
-    </div>
+    <Tabs defaultValue="usuarios" className="flex min-h-0 flex-1 flex-col">
+      <TabsList className="mx-3 mt-2 w-fit shrink-0">
+        <TabsTrigger value="usuarios">Usuários</TabsTrigger>
+        <TabsTrigger value="visao">Visão por papel</TabsTrigger>
+      </TabsList>
+      <TabsContent value="usuarios" className="mt-0 flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+        {lista}
+      </TabsContent>
+      <TabsContent
+        value="visao"
+        className="mt-0 min-h-0 flex-1 overflow-y-auto px-4 pb-4 data-[state=inactive]:hidden"
+      >
+        <p className="pt-3 text-xs text-ink-500">
+          Escolha quais telas gestor, supervisor e funcionário veem nesta empresa. Só dá para tirar
+          telas do padrão.
+        </p>
+        <VisaoPorPapel empresa={ctx.empresa!} />
+      </TabsContent>
+    </Tabs>
   );
 }
