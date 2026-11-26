@@ -20,6 +20,7 @@ function PaginaHistorico() {
       titulo="Histórico de gestão"
       descricao="Quem mudou unidades, horários e exceções. Escolha a unidade pelo nome."
       papeis={["plataforma", "gestor", "supervisor"]}
+      telaVisao="historico"
       telaCheia
     >
       {(ctx) => (

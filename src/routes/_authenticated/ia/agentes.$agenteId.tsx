@@ -66,6 +66,7 @@ function PaginaAgente() {
       titulo="Agente"
       papeis={["plataforma", "gestor", "supervisor"]}
       empresaFixa={empresa ?? null}
+      telaVisao="agentes"
       telaCheia
     >
       {(ctx) => <Agente key={`${ctx.empresa}:${agenteId}`} ctx={ctx} agenteId={agenteId} />}

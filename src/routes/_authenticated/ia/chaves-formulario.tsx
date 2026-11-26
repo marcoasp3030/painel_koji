@@ -19,6 +19,7 @@ export const Route = createFileRoute("/_authenticated/ia/chaves-formulario")({
     <PaginaGateway
       titulo="Chaves de formulário"
       descricao="Chaves para um site enviar documentos a um agente. O valor aparece uma única vez."
+      telaVisao="chaves_formulario"
       papeis={["plataforma", "gestor"]}
     >
       {(ctx) => <Tela key={ctx.empresa ?? "empresa"} ctx={ctx} />}

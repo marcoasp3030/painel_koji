@@ -40,10 +40,12 @@ import { obterAcessoGateway } from "@/lib/gateway.functions";
 import { estadoSeguranca } from "@/lib/seguranca.functions";
 import { AtivarSegundaEtapa, FaixaSeguranca } from "./Seguranca";
 import { obterModulosEmpresa } from "@/lib/gateway-modulos.functions";
+import { obterVisao } from "@/lib/gateway-visao.functions";
 import {
   agruparMenu,
   filtrarMenu,
   filtrarMenuPorTelas,
+  filtrarMenuPorVisao,
   type IconeMenu,
   type ItemMenu,
 } from "@/lib/nav";
@@ -145,6 +147,7 @@ export function AppShell({
     retry: false,
   });
   const buscarModulos = useServerFn(obterModulosEmpresa);
+  const buscarVisao = useServerFn(obterVisao);
   const acesso = useQuery({
     queryKey: ["gateway", "acesso"],
     queryFn: () => buscarAcesso(),
@@ -172,14 +175,36 @@ export function AppShell({
     staleTime: 30_000,
     retry: false,
   });
+  const visaoMenu = useQuery({
+    queryKey: ["gateway", "visao-menu", plataforma ? empresaMenu : "sessao"],
+    queryFn: () => buscarVisao({ data: { empresa: plataforma ? empresaMenu : null } }),
+    enabled:
+      Boolean(acesso.data?.papel) &&
+      acesso.data?.papel !== "plataforma" &&
+      (!plataforma || Boolean(empresaMenu)),
+    staleTime: 30_000,
+    retry: false,
+  });
   // Super Admin: se o gateway não devolveu o papel (clone local, aal1, etc.),
   // assume "plataforma" para o menu não ficar só com Clientes.
   const papelMenu =
     acesso.data?.papel ?? (context === "Super Admin" ? ("plataforma" as const) : undefined);
   // Pedidos 99Food fica no menu como o iFood; a tela explica se ainda não há loja.
-  const itens = filtrarMenuPorTelas(
-    acesso.isPending && papelMenu == null ? nav : filtrarMenu(nav, papelMenu),
-    modulos.data?.telas ?? (modulos.isFetched ? [] : null),
+  // VIS1: se GET visão falhar, não esconde nada a mais (padrão).
+  const minhasMenu =
+    papelMenu === "plataforma" || plataforma
+      ? null
+      : visaoMenu.isError
+        ? null
+        : visaoMenu.isFetched
+          ? (visaoMenu.data?.minhas ?? [])
+          : null;
+  const itens = filtrarMenuPorVisao(
+    filtrarMenuPorTelas(
+      acesso.isPending && papelMenu == null ? nav : filtrarMenu(nav, papelMenu),
+      modulos.data?.telas ?? (modulos.isFetched ? [] : null),
+    ),
+    minhasMenu,
   );
   const grupos = agruparMenu(itens);
   const atual = itens.find((item) => itemAtivo(pathname, item.to));

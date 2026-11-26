@@ -13,6 +13,7 @@ function PaginaPedidosIfood() {
       titulo="Pedidos iFood"
       descricao="Acompanhe os pedidos recebidos pelo iFood. Aceite e despacho ficam no sistema do iFood."
       papeis={["plataforma", "gestor"]}
+      telaVisao="pedidos_ifood"
       telaCheia
     >
       {(ctx) => <IfoodPedidos key={ctx.empresa ?? "vinculada"} ctx={ctx} />}

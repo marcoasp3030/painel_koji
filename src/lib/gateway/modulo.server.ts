@@ -171,6 +171,8 @@ function regrasAtendimento(prefixo: string[]): Regra[] {
 const REGRAS: Regra[] = [
   // Leitura do tenant só para o fuso (`timezone`). A função de gestão devolve apenas esse campo.
   { metodo: "GET", caminho: [], papeis: FUNC },
+  // VIS1: qualquer papel lê a visão; gravar é só plataforma (fora da tabela).
+  { metodo: "GET", caminho: ["visao"], papeis: FUNC },
   // Agentes: leitura para todos; edição restrita; testar e simular só admin.
   { metodo: "GET", caminho: ["agentes"], papeis: SUP },
   { metodo: "GET", caminho: ["agentes", "*"], papeis: SUP },

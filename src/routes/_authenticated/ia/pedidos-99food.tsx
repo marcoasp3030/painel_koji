@@ -13,6 +13,7 @@ function PaginaPedidosFood99() {
       titulo="Pedidos 99Food"
       descricao="Acompanhe os pedidos da 99Food. A confirmação é feita no app da 99Food."
       papeis={["plataforma", "gestor"]}
+      telaVisao="pedidos_99food"
       telaCheia
     >
       {(ctx) => <Food99Pedidos key={ctx.empresa ?? "vinculada"} ctx={ctx} />}

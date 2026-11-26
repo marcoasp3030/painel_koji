@@ -13,6 +13,7 @@ function PaginaIfoodEmpresa() {
       titulo="iFood"
       descricao="Lojas do iFood ligadas à empresa e situação da conexão."
       papeis={["plataforma", "gestor"]}
+      telaVisao="ifood"
       telaCheia
     >
       {(ctx) => <IfoodLojasEmpresa key={ctx.empresa ?? "vinculada"} ctx={ctx} />}

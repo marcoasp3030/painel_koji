@@ -27,8 +27,10 @@ import {
 } from "@/components/ui/select";
 import { obterAcessoGateway } from "@/lib/gateway.functions";
 import { listarEmpresasGateway } from "@/lib/gateway-empresas.functions";
+import { obterVisao } from "@/lib/gateway-visao.functions";
 import { getMe } from "@/lib/platform.functions";
 import type { PapelGateway } from "@/lib/gateway/tipos";
+import { AVISO_TELA_OCULTA, podeVerTelaVisao } from "@/lib/gateway/visao";
 import { ADMIN_NAV, TENANT_NAV } from "@/lib/nav";
 
 export function useAcessoGateway() {
@@ -109,6 +111,8 @@ export function PaginaGateway({
   empresaFixa = null,
   semCabecalho = false,
   telaCheia = false,
+  /** VIS1: id da tela; se tirada da visão do papel, bloqueia o endereço direto. */
+  telaVisao = null,
   children,
 }: {
   sobretitulo?: string;
@@ -123,6 +127,7 @@ export function PaginaGateway({
   semCabecalho?: boolean;
   /** Ocupa toda a altura da janela, sem margens, para telas de operação. O seletor vira uma linha. */
   telaCheia?: boolean;
+  telaVisao?: string | null;
   children: (ctx: ContextoGateway) => React.ReactNode;
 }) {
   const acesso = useAcessoGateway();
@@ -138,6 +143,23 @@ export function PaginaGateway({
     acesso.data?.papel ?? (me.data?.isSuperAdmin ? "plataforma" : null);
   const plataforma = papel === "plataforma";
   const escolha = useEmpresaEscolhida(plataforma && !semEmpresa && !empresaFixa);
+  const empresaVisao = empresaFixa ?? (plataforma ? escolha.empresa : null);
+  const lerVisao = useServerFn(obterVisao);
+  const visao = useQuery({
+    queryKey: ["gateway", "visao-menu", empresaVisao ?? "sessao"],
+    queryFn: () => lerVisao({ data: { empresa: empresaVisao } }),
+    enabled: Boolean(telaVisao) && Boolean(papel) && papel !== "plataforma",
+    staleTime: 30_000,
+    retry: false,
+  });
+  const minhasVisao =
+    !telaVisao || papel === "plataforma"
+      ? null
+      : visao.isError
+        ? null
+        : visao.isFetched
+          ? (visao.data?.minhas ?? [])
+          : null;
 
   useEffect(() => {
     if (!plataforma || !empresaFixa) return;
@@ -173,6 +195,14 @@ export function PaginaGateway({
           titulo="Tela indisponível"
           texto="Esta tela não está disponível para o seu tipo de acesso."
         />
+      </Cartao>
+    );
+  } else if (telaVisao && papel !== "plataforma" && visao.isLoading) {
+    conteudo = <p className="mt-8 text-ink-500">Carregando…</p>;
+  } else if (telaVisao && !podeVerTelaVisao(papel, minhasVisao, telaVisao)) {
+    conteudo = (
+      <Cartao className="mt-8">
+        <EstadoVazio titulo="Tela não liberada" texto={AVISO_TELA_OCULTA} />
       </Cartao>
     );
   } else if (plataforma && empresaFixa) {

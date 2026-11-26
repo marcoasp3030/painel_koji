@@ -13,6 +13,7 @@ function PaginaContatos() {
       titulo="Contatos"
       descricao="Clientes da empresa. Em Bloqueados você vê quem não pode mais escrever."
       papeis={["plataforma", "gestor", "supervisor"]}
+      telaVisao="contatos"
       telaCheia
     >
       {(ctx) => <Contatos key={ctx.empresa ?? "vinculada"} ctx={ctx} />}

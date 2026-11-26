@@ -36,6 +36,7 @@ function Pagina() {
     <PaginaGateway
       titulo="Usuários da empresa"
       telaCheia
+      telaVisao="usuarios"
       papeis={["plataforma", "gestor", "supervisor"]}
     >
       {(ctx) => <Equipe ctx={ctx} />}

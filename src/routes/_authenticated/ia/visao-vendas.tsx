@@ -13,6 +13,7 @@ function PaginaVisaoVendas() {
       titulo="Visão de vendas"
       descricao="Faturamento, produtos, clientes e tempos da operação no período."
       papeis={["plataforma", "gestor"]}
+      telaVisao="visao_vendas"
       telaCheia
     >
       {(ctx) => <VisaoVendas key={ctx.empresa ?? "vinculada"} ctx={ctx} />}

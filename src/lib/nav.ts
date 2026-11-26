@@ -1,6 +1,7 @@
 /** Itens do menu lateral, agrupados para o super admin e para o cliente. */
 import type { TelaModulo } from "./gateway/modulos";
 import type { PapelGateway } from "./gateway/tipos";
+import type { IdTelaVisao } from "./gateway/visao";
 
 export type IconeMenu =
   | "clientes"
@@ -39,6 +40,8 @@ export type ItemMenu = {
   papeis?: PapelGateway[];
   /** Só aparece se a empresa tiver essa tela nos módulos em uso (MULTI1-a). */
   tela?: TelaModulo;
+  /** VIS1: id da tela na visão por papel; sem id, o item não passa pelo filtro de `minhas`. */
+  visao?: IdTelaVisao;
 };
 
 const AGENTES_PLATAFORMA: ItemMenu[] = [
@@ -245,6 +248,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Atendimento",
     icone: "conversas",
     papeis: ["gestor", "supervisor", "funcionario"],
+    visao: "conversas",
   },
   {
     to: "/ia/contatos",
@@ -252,6 +256,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Atendimento",
     icone: "contatos",
     papeis: ["gestor", "supervisor"],
+    visao: "contatos",
   },
   {
     to: "/ia/pedidos",
@@ -260,6 +265,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     icone: "pedidos",
     papeis: ["gestor", "supervisor", "funcionario"],
     tela: "pedidos",
+    visao: "pedidos",
   },
   {
     to: "/ia/visao-vendas",
@@ -268,6 +274,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     icone: "vendas",
     papeis: ["gestor"],
     tela: "pedidos",
+    visao: "visao_vendas",
   },
   {
     to: "/ia/pedidos-ifood",
@@ -275,6 +282,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Atendimento",
     icone: "ifood",
     papeis: ["gestor"],
+    visao: "pedidos_ifood",
   },
   {
     to: "/ia/pedidos-99food",
@@ -282,6 +290,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Atendimento",
     icone: "food99",
     papeis: ["gestor"],
+    visao: "pedidos_99food",
   },
   {
     to: "/ia/operacao",
@@ -289,6 +298,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Atendimento",
     icone: "operacao",
     papeis: ["gestor", "supervisor"],
+    visao: "operacao",
   },
   {
     to: "/ia/cardapio",
@@ -297,6 +307,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     icone: "cardapio",
     papeis: ["gestor", "supervisor", "funcionario"],
     tela: "cardapio",
+    visao: "cardapio",
   },
   {
     to: "/ia/unidades",
@@ -304,6 +315,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Loja",
     icone: "unidades",
     papeis: ["gestor", "supervisor"],
+    visao: "unidades",
   },
   {
     to: "/ia/configuracoes/avisos",
@@ -312,6 +324,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     icone: "avisos",
     papeis: ["gestor", "supervisor"],
     tela: "avisos_de_pedido",
+    visao: "avisos",
   },
   {
     to: "/ia/configuracoes/aparencia",
@@ -320,6 +333,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     icone: "aparencia",
     papeis: ["gestor"],
     tela: "cardapio",
+    visao: "aparencia",
   },
   {
     to: "/ia/configuracoes/ifood",
@@ -327,6 +341,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Loja",
     icone: "ifood",
     papeis: ["gestor"],
+    visao: "ifood",
   },
   {
     to: "/ia/configuracoes/99food",
@@ -334,6 +349,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Loja",
     icone: "food99",
     papeis: ["gestor"],
+    visao: "food99",
   },
   {
     to: "/ia/ifood-financeiro",
@@ -341,6 +357,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Loja",
     icone: "ifood",
     papeis: ["gestor"],
+    visao: "ifood_financeiro",
   },
   {
     to: "/ia/agentes",
@@ -348,6 +365,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Agente",
     icone: "agentes",
     papeis: ["gestor", "supervisor"],
+    visao: "agentes",
   },
   {
     to: "/ia/configuracoes/comportamento",
@@ -355,6 +373,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Agente",
     icone: "comportamento",
     papeis: ["gestor", "supervisor"],
+    visao: "comportamento",
   },
   {
     to: "/ia/documentos",
@@ -362,6 +381,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Agente",
     icone: "documentos",
     papeis: ["gestor"],
+    visao: "documentos",
   },
   {
     to: "/ia/simular",
@@ -369,6 +389,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Agente",
     icone: "simular",
     papeis: ["gestor", "supervisor"],
+    visao: "simular",
   },
   {
     to: "/ia/canais",
@@ -376,6 +397,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Integrações",
     icone: "canais",
     papeis: ["gestor"],
+    visao: "canais",
   },
   {
     to: "/ia/chaves-formulario",
@@ -383,6 +405,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Integrações",
     icone: "formulario",
     papeis: ["gestor"],
+    visao: "chaves_formulario",
   },
   {
     to: "/ia/webhooks-saida",
@@ -390,6 +413,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Integrações",
     icone: "webhooks",
     papeis: ["gestor"],
+    visao: "webhooks_saida",
   },
   {
     to: "/ia/gestao/alteracoes",
@@ -397,6 +421,7 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     grupo: "Gestão",
     icone: "historico",
     papeis: ["gestor", "supervisor"],
+    visao: "historico",
   },
 ];
 
@@ -439,6 +464,7 @@ export const TENANT_NAV: ItemMenu[] = [
     grupo: "Gestão",
     icone: "equipe",
     papeis: ["gestor", "supervisor"],
+    visao: "usuarios",
   },
 ];
 
@@ -459,6 +485,20 @@ export function filtrarMenuPorTelas(
   if (telas == null) return itens;
   const liberadas = new Set(telas);
   return itens.filter((item) => !item.tela || liberadas.has(item.tela));
+}
+
+/**
+ * VIS1: além do papel, só mostra itens cujo `visao` está em `minhas`.
+ * `null`/`undefined` = falha ou ainda carregando: não esconde nada a mais.
+ * Plataforma não usa este filtro (vê o menu completo).
+ */
+export function filtrarMenuPorVisao(
+  itens: ItemMenu[],
+  minhas: readonly string[] | null | undefined,
+) {
+  if (minhas == null) return itens;
+  const liberadas = new Set(minhas);
+  return itens.filter((item) => !item.visao || liberadas.has(item.visao));
 }
 
 /** Mantém a ordem em que os grupos aparecem na lista. */

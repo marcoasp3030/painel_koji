@@ -51,6 +51,9 @@ async function empresaDo(context: unknown, pedida: string | null | undefined) {
   if (!peloMenos(t.papel, "supervisor")) {
     throw new Error("Seu acesso não inclui a gestão de usuários.");
   }
+  // VIS1: Usuários não passa pelo gateway — o painel confere `minhas` sozinho.
+  const { exigirTelaVisao } = await import("./gateway-visao.functions");
+  await exigirTelaVisao(t, "usuarios");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data: tenant, error } = await supabaseAdmin
     .from("tenants")

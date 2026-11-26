@@ -170,6 +170,9 @@ export function mensagemParaUsuario(erro: GatewayErro): string {
     (erro.detalhes["motivo"] === "unidades_invalidas" || erro.detalhes["motivo"] === "sem_unidade")
   )
     return "Seu usuário não tem unidade válida vinculada. Peça ao gestor para ajustar em Usuários.";
+  // VIS1: tela tirada da visão do papel.
+  if (erro.status === 403 && erro.detalhes["motivo"] === "tela_oculta")
+    return "Esta tela não está liberada para o seu papel nesta empresa.";
   if (erro.status === 409 && erro.detalhes["campo"] === "atribuida")
     return "Esta conversa está com outra pessoa. Transfira para você antes de responder.";
   if (erro.status === 409 && erro.detalhes["campo"] === "encerrada")
@@ -183,6 +186,17 @@ export function mensagemParaUsuario(erro: GatewayErro): string {
     return `${erro.message} Tente em ${erro.tentarApos} s.`;
   }
   const motivo = typeof erro.detalhes["motivo"] === "string" ? erro.detalhes["motivo"] : null;
+  // VIS1 PUT: motivos de validação do corpo.
+  if (erro.status === 400) {
+    const fraseVisao = {
+      papel_invalido: "Papel inválido na visão.",
+      tela_inexistente: "Essa tela não existe no catálogo.",
+      fora_do_padrao:
+        "Só dá para tirar telas do padrão deste papel; não dá para liberar tela a mais.",
+      telas_invalidas: "Lista de telas inválida.",
+    }[motivo ?? ""];
+    if (fraseVisao) return fraseVisao;
+  }
   if (motivo === "tamanho" || erro.status === 413) return "O arquivo é grande demais.";
   if (motivo === "xml_nao_nfe" || motivo === "xml_nao_e_nfe") return AVISO_XML_FORA_DA_NOTA;
   if (motivo === "tipo_nao_aceito") {

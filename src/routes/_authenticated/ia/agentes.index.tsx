@@ -37,7 +37,7 @@ import { RESPOSTAS, SITUACAO_AGENTE } from "@/lib/gateway/vocabulario";
 export const Route = createFileRoute("/_authenticated/ia/agentes/")({
   head: () => ({ meta: [{ title: "Agentes | Luxbrain" }] }),
   component: () => (
-    <PaginaGateway titulo="Agentes" papeis={["plataforma", "gestor", "supervisor"]} telaCheia>
+    <PaginaGateway titulo="Agentes" papeis={["plataforma", "gestor", "supervisor"]} telaVisao="agentes" telaCheia>
       {(ctx) => <Agentes key={ctx.empresa ?? "empresa"} ctx={ctx} />}
     </PaginaGateway>
   ),

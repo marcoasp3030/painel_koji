@@ -10,6 +10,7 @@ export const Route = createFileRoute("/_authenticated/ia/simular")({
     <PaginaGateway
       titulo="Simular conversa"
       papeis={["plataforma", "gestor", "supervisor"]}
+      telaVisao="simular"
       telaCheia
     >
       {(ctx) => <SimularPagina key={ctx.empresa ?? "empresa"} ctx={ctx} />}

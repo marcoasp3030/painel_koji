@@ -32,6 +32,7 @@ export const Route = createFileRoute("/_authenticated/ia/documentos")({
     <PaginaGateway
       titulo="Documentos"
       descricao="Arquivos recebidos pelo formulário ou pela API, com a leitura e a confiança de cada campo."
+      telaVisao="documentos"
       papeis={["plataforma", "gestor"]}
     >
       {(ctx) => <Tela key={ctx.empresa ?? "empresa"} ctx={ctx} />}

@@ -24,6 +24,7 @@ function PaginaUnidades() {
       titulo="Unidades e horários"
       descricao="Abra a agenda, os horários ou as exceções direto em cada unidade. A situação vem do gateway."
       papeis={["plataforma", "gestor", "supervisor"]}
+      telaVisao="unidades"
       telaCheia
     >
       {(ctx) => (

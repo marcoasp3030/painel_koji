@@ -1,3 +1,20 @@
+## [2026-11-26 16:56] — VIS1: visão por papel no painel
+- **Autor:** Auto
+- **Objetivo:** Admin define/remove telas por papel na empresa; menu e rotas respeitam `minhas` (ESPEC_VIS1 §6).
+- **Arquivos alterados:**
+ - `src/lib/gateway/visao.ts` + `visao.test.ts` + `gateway-visao.functions.ts` — tipos, grade helpers, GET/PUT, `exigirTelaVisao`
+ - `src/components/luxtia/VisaoPorPapel.tsx` — seção na página da empresa
+ - `AppShell` / `Gateway` / `nav.ts` — filtro `minhas` + `telaVisao` no endereço direto
+ - `usuarios.functions.ts` — bloqueio Usuários via `minhas`
+ - rotas TENANT com `telaVisao`; `erros.ts` / `modulo.server` — `tela_oculta` e GET visao
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Grade só tira do padrão; menu fail-open se GET falhar; mensagem única para rota e 403.
+- **Decisões e justificativas:** Gateway intacto (`1db5fb7`); Usuários só no painel.
+- **Comandos executados:** `bun test visao` (Docker oven/bun) → 5 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar painel
+- **Próximos passos:** smoke: tirar Contatos do supervisor; gestor/plataforma intactos
+
 ## [2026-11-22 19:29] — UNI-SUP: 404 de escopo só no supervisor
 - **Autor:** Auto
 - **Objetivo:** Não trocar todo 404 de executarGestao pela frase de acesso.

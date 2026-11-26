@@ -16,6 +16,7 @@ export const Route = createFileRoute("/_authenticated/ia/documentos/lotes/")({
     <PaginaGateway
       titulo="Documentos"
       descricao="Envie várias notas de uma vez para um agente com a capacidade de documentos ligada."
+      telaVisao="documentos"
       papeis={["plataforma", "gestor"]}
     >
       {(ctx) => <Tela key={ctx.empresa ?? "empresa"} ctx={ctx} />}

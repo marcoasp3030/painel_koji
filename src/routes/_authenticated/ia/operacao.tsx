@@ -13,6 +13,7 @@ function PaginaOperacao() {
       titulo="Operação"
       descricao="Fila de agora, tempos de atendimento e volume por pessoa."
       papeis={["plataforma", "gestor", "supervisor"]}
+      telaVisao="operacao"
       telaCheia
     >
       {(ctx) => <Operacao key={ctx.empresa ?? "vinculada"} ctx={ctx} />}

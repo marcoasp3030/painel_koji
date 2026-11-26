@@ -13,6 +13,7 @@ function PaginaFinanceiroIfood() {
       titulo="Financeiro iFood"
       descricao="Vendas, comissões, repasses e o que ainda vai receber pelo iFood."
       papeis={["plataforma", "gestor"]}
+      telaVisao="ifood_financeiro"
       telaCheia
     >
       {(ctx) => <IfoodFinanceiro key={ctx.empresa ?? "vinculada"} ctx={ctx} />}

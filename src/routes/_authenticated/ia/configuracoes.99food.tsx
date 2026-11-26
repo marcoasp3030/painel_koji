@@ -13,6 +13,7 @@ function PaginaFood99Empresa() {
       titulo="99Food"
       descricao="Conecte cada unidade à 99Food, confira a autorização e desconecte quando precisar."
       papeis={["plataforma", "gestor"]}
+      telaVisao="food99"
       telaCheia
     >
       {(ctx) => <Food99LojasEmpresa key={ctx.empresa ?? "vinculada"} ctx={ctx} />}

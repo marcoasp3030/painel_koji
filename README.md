@@ -161,6 +161,10 @@ Tela cheia, com os avisos à esquerda e o editor à direita. O interruptor da li
 
 Na conversa aberta, gestor e plataforma veem **Excluir conversa** no menu de ações. Some da lista com o histórico até ali; se o cliente escrever de novo, volta só com as mensagens novas. Contrato: `gateway/docs/ESPEC_CONV_EXC.md`.
 
+## Visão por papel (VIS1)
+
+Na página da empresa (admin da plataforma), a seção **Visão por papel** define quais telas gestor, supervisor e funcionário veem — só dá para tirar do padrão. O menu e o endereço direto respeitam a lista `minhas`; se o gateway responder 403 `tela_oculta`, aparece a mesma mensagem. Usuários é bloqueado no próprio painel. Contrato: `gateway/docs/ESPEC_VIS1.md` (gateway `1db5fb7`).
+
 ## Horário da unidade (UNI-SUP)
 
 Supervisor edita a grade semanal, pausa, reabre e cria exceções **só nas unidades do vínculo**. Unidades fora do acesso ficam só leitura (agenda/exceções). Gestor e plataforma seguem em todas; "Editar dados" continua só de gestor. Contrato: `gateway/docs/ESPEC_UNI_SUP.md`.

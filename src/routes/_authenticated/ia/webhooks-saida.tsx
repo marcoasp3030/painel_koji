@@ -23,6 +23,7 @@ export const Route = createFileRoute("/_authenticated/ia/webhooks-saida")({
     <PaginaGateway
       titulo="Webhooks de saída"
       descricao="Avisos para um sistema da empresa. Documentos, respostas do agente e follow-up entram na lista de eventos."
+      telaVisao="webhooks_saida"
       papeis={["plataforma", "gestor"]}
     >
       {(ctx) => <Tela key={ctx.empresa ?? "empresa"} ctx={ctx} />}

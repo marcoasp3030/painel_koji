@@ -33,6 +33,7 @@ function DetalhePagina() {
     <PaginaGateway
       titulo="Documentos"
       descricao="Progresso do lote, notas lidas e arquivos enviados."
+      telaVisao="documentos"
       papeis={["plataforma", "gestor"]}
     >
       {(ctx) => <Tela key={`${ctx.empresa}-${loteId}`} ctx={ctx} loteId={loteId} />}
