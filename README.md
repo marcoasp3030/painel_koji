@@ -167,7 +167,7 @@ Em **Usuários da empresa** (`/equipe`), o admin da plataforma (com empresa esco
 
 ## Usuário sem e-mail
 
-Em **Novo usuário**, dá para criar com nome, nome de usuário e senha (sem e-mail). O login é `usuario@empresa` (ex.: `joao@bykoji`); o nome de usuário é único por empresa. Quem não tem e-mail não recebe link de recuperação — o gestor troca a senha na tela.
+Em **Novo usuário**, dá para criar com nome, nome de usuário e senha (sem e-mail). O login é `usuario@empresa` (ex.: `celina@bykoji`); após criar, a tela destaca esse login com botão de copiar. Sem o `@empresa` o acesso falha e a entrada mostra a dica. Quem não tem e-mail não recebe link de recuperação — o gestor troca a senha na tela.
 
 ## Horário da unidade (UNI-SUP)
 

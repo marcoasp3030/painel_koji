@@ -3,6 +3,7 @@ import {
   emailDeIdentificadorLogin,
   emailInternoLocal,
   ehEmailInternoLocal,
+  MSG_DICA_LOGIN_SEM_EMAIL,
   MSG_USUARIO_REPETIDO,
   rotuloLoginLocal,
   validarNomeUsuario,
@@ -29,4 +30,6 @@ test("login usuario@empresa vira e-mail interno; e-mail comum não muda", () => 
   expect(emailDeIdentificadorLogin("JOAO@ByKoji")).toBe("joao@bykoji.usuarios.luxbrain.local");
   expect(emailDeIdentificadorLogin("voce@empresa.com.br")).toBe("voce@empresa.com.br");
   expect(MSG_USUARIO_REPETIDO).toMatch(/já existe/);
+  expect(MSG_DICA_LOGIN_SEM_EMAIL).toMatch(/usuário@empresa/);
+  expect(MSG_DICA_LOGIN_SEM_EMAIL).toMatch(/celina@bykoji/);
 });

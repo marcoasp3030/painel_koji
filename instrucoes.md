@@ -2,7 +2,7 @@
 
 - **Layout:** em `/equipe`, lista e "Novo usuário" voltaram ao layout cheio; a plataforma vê **Visão por papel** numa aba separada (o wrap `overflow-y-auto` do VIS1 escondia a barra).
 - **Sem e-mail:** opção no formulário (nome, usuario 3–30 `[a-z0-9._-]`, senha). Auth: `<usuario>@<gateway_tenant_id>.usuarios.luxbrain.local`, `sem_email` no metadata. Único por empresa. Plataforma/gestor/supervisor (papéis como hoje).
-- Login: "E-mail ou usuário"; `usuario@empresa` → e-mail interno. Lista mostra `usuario@empresa` + selo; sem convite/link de redefinição. Esqueci: "Peça ao gestor para trocar sua senha".
+- Login: "E-mail ou usuário"; `usuario@empresa` → e-mail interno. Após criar, faixa **Login: usuario@empresa** com copiar; lista mostra o mesmo. Sem "@" e falha → dica `celina@bykoji`. Sem convite/link de redefinição. Esqueci: "Peça ao gestor para trocar sua senha".
 
 ## VIS1: visão por papel (26/11/2026)
 

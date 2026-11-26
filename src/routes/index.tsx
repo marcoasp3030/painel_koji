@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { sessaoPrecisaDoCodigo } from "@/lib/acesso/codigos-recuperacao";
 import { MSG_LOGIN_ERRO } from "@/lib/acesso/entrada";
+import { MSG_DICA_LOGIN_SEM_EMAIL } from "@/lib/acesso/usuario-local";
 import { SENHA_MIN, validarSenhaNova } from "@/lib/acesso/senha";
 import {
   checarBloqueioEntrada,
@@ -176,7 +177,10 @@ function Login() {
       });
       if (signInError) {
         const r = await falhaLogin({ data: { email, motivo: "senha" } });
-        setError(r.mensagem ?? MSG_LOGIN_ERRO);
+        const base = r.mensagem ?? MSG_LOGIN_ERRO;
+        setError(
+          !identifier.includes("@") ? `${base} ${MSG_DICA_LOGIN_SEM_EMAIL}` : base,
+        );
         return;
       }
       const cfg = await lerConfig();
@@ -192,7 +196,11 @@ function Login() {
       }
       await irAoPainel(email);
     } catch {
-      setError(MSG_LOGIN_ERRO);
+      setError(
+        !identifier.includes("@")
+          ? `${MSG_LOGIN_ERRO} ${MSG_DICA_LOGIN_SEM_EMAIL}`
+          : MSG_LOGIN_ERRO,
+      );
     } finally {
       setLoading(false);
     }

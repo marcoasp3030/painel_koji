@@ -61,6 +61,7 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
   const redefinir = useServerFn(gerarLinkRedefinicao);
   const [aviso, setAviso] = useState<string | null>(null);
   const [link, setLink] = useState<string | null>(null);
+  const [loginCriado, setLoginCriado] = useState<string | null>(null);
   const q = useQuery({
     queryKey: ["usuarios", ctx.empresa],
     queryFn: () => listar({ data: { empresa: ctx.empresa } }),
@@ -77,6 +78,7 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
       unidades: string[];
     }) => convidar({ data: { ...d, empresa: ctx.empresa } }),
     onSuccess: (r) => {
+      setLoginCriado(null);
       setLink(r.link);
       setAviso(r.link ? null : r.aviso);
       toast.success(r.link ? "Link gerado." : r.aviso ? "Acesso gravado." : "Convite enviado.");
@@ -93,6 +95,8 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
       senha: string;
     }) => criarSenha({ data: { ...d, empresa: ctx.empresa } }),
     onSuccess: () => {
+      setLoginCriado(null);
+      setLink(null);
       toast.success("Usuário criado com senha.");
       void invalida();
     },
@@ -106,8 +110,11 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
       unidades: string[];
       senha: string;
     }) => criarLocal({ data: { ...d, empresa: ctx.empresa } }),
-    onSuccess: () => {
-      toast.success("Usuário criado.");
+    onSuccess: (r) => {
+      setLink(null);
+      setAviso(null);
+      setLoginCriado(r.login);
+      toast.success(`Usuário criado. Login: ${r.login}`);
       void invalida();
     },
     onError: (e: Error) => toast.error(e.message),
@@ -128,6 +135,7 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
   const deNovo = useMutation({
     mutationFn: (id: string) => reenviar({ data: { id, empresa: ctx.empresa } }),
     onSuccess: (r) => {
+      setLoginCriado(null);
       setLink(r.link);
       if (!r.ok) setAviso(r.aviso);
       else if (r.link) {
@@ -142,6 +150,7 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
     mutationFn: (id: string) => revogar({ data: { id, empresa: ctx.empresa } }),
     onSuccess: () => {
       setLink(null);
+      setLoginCriado(null);
       toast.success("Convite revogado.");
       void invalida();
     },
@@ -150,6 +159,7 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
   const novaSenha = useMutation({
     mutationFn: (userId: string) => redefinir({ data: { user_id: userId, empresa: ctx.empresa } }),
     onSuccess: (r) => {
+      setLoginCriado(null);
       setLink(r.link);
       setAviso(r.aviso);
       toast.success("Link de nova senha gerado.");
@@ -201,23 +211,25 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
         senhaDireta.isPending ||
         liberarAcesso.isPending
       }
-      aviso={aviso}
-      linkConvite={link}
-      convitePorEmail={q.data.convitePorEmail}
-      onConvidar={(d, pronto) => criar.mutate(d, { onSuccess: pronto })}
-      onCriarComSenha={(d, pronto) => criarComSenha.mutate(d, { onSuccess: pronto })}
-      onCriarSemEmail={(d, pronto) => criarSemEmail.mutate(d, { onSuccess: pronto })}
-      onAlterar={(d, pronto) => mudar.mutate(d, { onSuccess: pronto })}
-      onReenviar={(id) => deNovo.mutate(id)}
-      onRevogar={(id) => revogarUm.mutate(id)}
-      onRedefinirSenha={(userId) => novaSenha.mutate(userId)}
-      onDefinirSenha={(d, pronto) => senhaDireta.mutate(d, { onSuccess: pronto })}
-      onLiberarAcesso={(d, pronto) => liberarAcesso.mutate(d, { onSuccess: pronto })}
-      onFecharLink={() => {
-        setLink(null);
-        setAviso(null);
-      }}
-    />
+          aviso={aviso}
+          linkConvite={link}
+          loginCriado={loginCriado}
+          convitePorEmail={q.data.convitePorEmail}
+          onConvidar={(d, pronto) => criar.mutate(d, { onSuccess: pronto })}
+          onCriarComSenha={(d, pronto) => criarComSenha.mutate(d, { onSuccess: pronto })}
+          onCriarSemEmail={(d, pronto) => criarSemEmail.mutate(d, { onSuccess: pronto })}
+          onAlterar={(d, pronto) => mudar.mutate(d, { onSuccess: pronto })}
+          onReenviar={(id) => deNovo.mutate(id)}
+          onRevogar={(id) => revogarUm.mutate(id)}
+          onRedefinirSenha={(userId) => novaSenha.mutate(userId)}
+          onDefinirSenha={(d, pronto) => senhaDireta.mutate(d, { onSuccess: pronto })}
+          onLiberarAcesso={(d, pronto) => liberarAcesso.mutate(d, { onSuccess: pronto })}
+          onFecharLink={() => {
+            setLink(null);
+            setLoginCriado(null);
+            setAviso(null);
+          }}
+        />
   );
 
   // VIS1: abas só para a plataforma — a lista volta ao layout cheio (como antes do cf0683e).

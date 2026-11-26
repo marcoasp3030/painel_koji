@@ -13,6 +13,10 @@ export const MSG_USUARIO_REPETIDO =
 
 export const MSG_ESQUECI_SEM_EMAIL = "Peça ao gestor para trocar sua senha.";
 
+/** Depois de falha de login sem "@" no identificador. */
+export const MSG_DICA_LOGIN_SEM_EMAIL =
+  "Se for um usuário sem e-mail, entre com usuário@empresa (ex.: celina@bykoji).";
+
 export function validarNomeUsuario(valor: string): string | null {
   const u = valor.trim().toLowerCase();
   if (!NOME_USUARIO_RE.test(u)) {

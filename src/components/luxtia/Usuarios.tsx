@@ -100,6 +100,7 @@ export function UsuariosTela({
   ocupado,
   aviso,
   linkConvite,
+  loginCriado,
   convitePorEmail = false,
   onConvidar,
   onCriarComSenha,
@@ -121,6 +122,8 @@ export function UsuariosTela({
   ocupado?: boolean;
   aviso?: string | null;
   linkConvite?: string | null;
+  /** Login usuario@empresa logo após criar conta sem e-mail. */
+  loginCriado?: string | null;
   convitePorEmail?: boolean;
   onConvidar: (
     d: { email: string; nome: string; papel: Papel; unidades: string[] },
@@ -156,7 +159,9 @@ export function UsuariosTela({
   const aberto = usuarios.find((u) => u.id === abertoId) ?? null;
   const lista = filtrarUsuarios(usuarios, { busca, papel, situacao, unidade });
   const filtrando = Boolean(busca || papel || situacao || unidade);
-  const aviso_ = <AvisoLink link={linkConvite} aviso={aviso} fechar={onFecharLink} />;
+  const aviso_ = (
+    <AvisoLink link={linkConvite} login={loginCriado} aviso={aviso} fechar={onFecharLink} />
+  );
 
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-card">
@@ -345,7 +350,9 @@ function LinhaUsuario({
             <span className="ml-1.5 text-xs font-normal text-amber-800">sem confirmação</span>
           ) : null}
         </span>
-        {u.nome || u.sem_email ? (
+        {u.sem_email ? (
+          <span className="block truncate text-xs text-ink-500">Login: {u.email}</span>
+        ) : u.nome ? (
           <span className="block truncate text-xs text-ink-500">{u.email}</span>
         ) : null}
       </span>
@@ -379,33 +386,46 @@ function LinhaUsuario({
 
 function AvisoLink({
   link,
+  login,
   aviso,
   fechar,
 }: {
   link?: string | null | undefined;
+  /** Login usuario@empresa após criar conta sem e-mail. */
+  login?: string | null | undefined;
   aviso?: string | null | undefined;
   fechar: () => void;
 }) {
-  if (!link && !aviso) return null;
+  if (!link && !login && !aviso) return null;
+  const copiar = login ?? link;
   return (
     <div
       role="status"
       className="flex shrink-0 items-start gap-2 border-b border-gold-500/40 bg-amber-50 px-4 py-2 text-sm text-amber-950"
     >
       <div className="min-w-0 flex-1 space-y-1">
-        <p>{link ? AVISO_LINK_CONVITE : aviso}</p>
-        {link ? (
+        {login ? (
+          <p className="font-medium">
+            Login: <code className="font-mono text-sm">{login}</code>
+          </p>
+        ) : (
+          <p>{link ? AVISO_LINK_CONVITE : aviso}</p>
+        )}
+        {login ? (
+          <p className="text-xs">Entregue este login e a senha à pessoa. Sem &quot;@&quot; o acesso não entra.</p>
+        ) : null}
+        {copiar ? (
           <div className="flex flex-wrap items-center gap-2">
-            <code className="min-w-0 flex-1 break-all text-xs">{link}</code>
+            {!login ? <code className="min-w-0 flex-1 break-all text-xs">{copiar}</code> : null}
             <Button
               type="button"
               variant="outline"
               size="sm"
               className="h-7"
               onClick={() => {
-                void navigator.clipboard.writeText(link).then(
-                  () => toast.success("Link copiado."),
-                  () => toast.error("Não foi possível copiar. Selecione o link."),
+                void navigator.clipboard.writeText(copiar).then(
+                  () => toast.success(login ? "Login copiado." : "Link copiado."),
+                  () => toast.error("Não foi possível copiar."),
                 );
               }}
             >
@@ -414,6 +434,7 @@ function AvisoLink({
             </Button>
           </div>
         ) : null}
+        {login && aviso ? <p className="text-xs">{aviso}</p> : null}
       </div>
       <button
         type="button"
@@ -794,8 +815,7 @@ function PainelUsuario({
       <SheetHeader className="border-b border-base-200 px-4 py-3 text-left">
         <SheetTitle className="truncate pr-6">{nomeDe(u)}</SheetTitle>
         <SheetDescription className="truncate">
-          {u.email}
-          {u.sem_email ? " · sem e-mail" : ""}
+          {u.sem_email ? `Login: ${u.email}` : u.email}
         </SheetDescription>
       </SheetHeader>
       {aviso}

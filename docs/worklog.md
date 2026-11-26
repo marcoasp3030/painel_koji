@@ -1,3 +1,17 @@
+## [2026-11-26 19:09] — Clareza do login sem e-mail
+- **Autor:** Auto
+- **Objetivo:** Destacar Login usuario@empresa após criar; dica na entrada se digitar só o nome.
+- **Arquivos alterados:**
+ - `Usuarios.tsx` / `equipe.tsx` — faixa "Login: …" com copiar; lista "Login: …"
+ - `index.tsx` + `usuario-local.ts` — MSG_DICA_LOGIN_SEM_EMAIL quando falha sem "@"
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Contas @luxbrain.local intactas; só a mensagem muda quando o identificador não tem "@".
+- **Decisões e justificativas:** Gateway intacto.
+- **Comandos executados:** `bun test usuario-local` → 3 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar
+- **Próximos passos:** smoke celina vs celina@bykoji
+
 ## [2026-11-26 19:00] — /equipe: layout Novo usuário + conta sem e-mail
 - **Autor:** Auto
 - **Objetivo:** Restaurar criação de usuários; permitir criar sem e-mail (usuario@empresa).
