@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { PaginaGateway, type ContextoGateway } from "@/components/luxtia/Gateway";
 import { UsuariosTela } from "@/components/luxtia/Usuarios";
+import { VisaoPorPapel } from "@/components/luxtia/VisaoPorPapel";
 import { peloMenos } from "@/lib/acesso/papeis";
 import { gerarLinkRedefinicao } from "@/lib/entrada.functions";
 import {
@@ -164,37 +165,50 @@ function Equipe({ ctx }: { ctx: ContextoGateway }) {
       </p>
     );
   return (
-    <UsuariosTela
-      concediveis={q.data.concediveis}
-      podeRedefinirSenha={podeSenha}
-      podeDefinirSenha={podeSenha}
-      unidades={q.data.unidades}
-      usuarios={q.data.usuarios}
-      ocupado={
-        criar.isPending ||
-        criarComSenha.isPending ||
-        mudar.isPending ||
-        deNovo.isPending ||
-        revogarUm.isPending ||
-        novaSenha.isPending ||
-        senhaDireta.isPending ||
-        liberarAcesso.isPending
-      }
-      aviso={aviso}
-      linkConvite={link}
-      convitePorEmail={q.data.convitePorEmail}
-      onConvidar={(d, pronto) => criar.mutate(d, { onSuccess: pronto })}
-      onCriarComSenha={(d, pronto) => criarComSenha.mutate(d, { onSuccess: pronto })}
-      onAlterar={(d, pronto) => mudar.mutate(d, { onSuccess: pronto })}
-      onReenviar={(id) => deNovo.mutate(id)}
-      onRevogar={(id) => revogarUm.mutate(id)}
-      onRedefinirSenha={(userId) => novaSenha.mutate(userId)}
-      onDefinirSenha={(d, pronto) => senhaDireta.mutate(d, { onSuccess: pronto })}
-      onLiberarAcesso={(d, pronto) => liberarAcesso.mutate(d, { onSuccess: pronto })}
-      onFecharLink={() => {
-        setLink(null);
-        setAviso(null);
-      }}
-    />
+    <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col">
+        <UsuariosTela
+          concediveis={q.data.concediveis}
+          podeRedefinirSenha={podeSenha}
+          podeDefinirSenha={podeSenha}
+          unidades={q.data.unidades}
+          usuarios={q.data.usuarios}
+          ocupado={
+            criar.isPending ||
+            criarComSenha.isPending ||
+            mudar.isPending ||
+            deNovo.isPending ||
+            revogarUm.isPending ||
+            novaSenha.isPending ||
+            senhaDireta.isPending ||
+            liberarAcesso.isPending
+          }
+          aviso={aviso}
+          linkConvite={link}
+          convitePorEmail={q.data.convitePorEmail}
+          onConvidar={(d, pronto) => criar.mutate(d, { onSuccess: pronto })}
+          onCriarComSenha={(d, pronto) => criarComSenha.mutate(d, { onSuccess: pronto })}
+          onAlterar={(d, pronto) => mudar.mutate(d, { onSuccess: pronto })}
+          onReenviar={(id) => deNovo.mutate(id)}
+          onRevogar={(id) => revogarUm.mutate(id)}
+          onRedefinirSenha={(userId) => novaSenha.mutate(userId)}
+          onDefinirSenha={(d, pronto) => senhaDireta.mutate(d, { onSuccess: pronto })}
+          onLiberarAcesso={(d, pronto) => liberarAcesso.mutate(d, { onSuccess: pronto })}
+          onFecharLink={() => {
+            setLink(null);
+            setAviso(null);
+          }}
+        />
+      </div>
+      {ctx.papel === "plataforma" && ctx.empresa ? (
+        <section className="shrink-0 bg-card px-4 pb-4" aria-label="Visão por papel">
+          <p className="pt-3 text-xs text-ink-500">
+            Escolha quais telas gestor, supervisor e funcionário veem nesta empresa. Só dá para
+            tirar telas do padrão.
+          </p>
+          <VisaoPorPapel empresa={ctx.empresa} />
+        </section>
+      ) : null}
+    </div>
   );
 }

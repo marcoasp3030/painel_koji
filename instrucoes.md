@@ -1,6 +1,6 @@
 ## VIS1: visão por papel (26/11/2026)
 
-- Admin da plataforma, página da empresa: seção **Visão por papel** (grade telas × Gestor/Supervisor/Funcionário). Só desmarca o que está no padrão; Salvar / Voltar ao padrão (`PUT …/visao`).
+- Admin da plataforma, **Usuários da empresa** (`/equipe`): seção **Visão por papel** (grade telas × Gestor/Supervisor/Funcionário), só com empresa escolhida. Gestor/supervisor não veem a grade. Só desmarca o que está no padrão; Salvar / Voltar ao padrão (`PUT …/visao`).
 - Menu (gestor/supervisor/funcionário): além de `papeis`, filtra por `minhas` do `GET …/visao`. Se o GET falhar, não esconde nada a mais.
 - Rotas com `telaVisao`: endereço direto bloqueado com a mensagem fixa; gateway 403 `tela_oculta` usa a mesma frase.
 - **Usuários** (`/equipe`): bloqueio só no painel (`exigirTelaVisao` nas funções de servidor).

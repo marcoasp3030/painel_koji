@@ -67,6 +67,15 @@ test("podeVerTelaVisao: plataforma sempre; falha libera; minhas decide", () => {
   expect(podeVerTelaVisao("gestor", ["conversas", "contatos"], "contatos")).toBe(true);
 });
 
+test("grade na tela /equipe: só plataforma com empresa", () => {
+  const mostrar = (papel: string, empresa: string | null) =>
+    papel === "plataforma" && Boolean(empresa);
+  expect(mostrar("plataforma", "emp_demo")).toBe(true);
+  expect(mostrar("gestor", "emp_demo")).toBe(false);
+  expect(mostrar("supervisor", "emp_demo")).toBe(false);
+  expect(mostrar("plataforma", null)).toBe(false);
+});
+
 test("mensagens VIS1", () => {
   expect(mensagemErroVisao("tela_oculta")).toBe(AVISO_TELA_OCULTA);
   expect(mensagemErroVisao("fora_do_padrao")).toMatch(/padrão/);

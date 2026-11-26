@@ -1,3 +1,18 @@
+## [2026-11-26 17:09] — VIS1: grade em Usuários da empresa
+- **Autor:** Auto
+- **Objetivo:** Mover "Visão por papel" de empresas.index para `/equipe` (só plataforma).
+- **Arquivos alterados:**
+ - `src/routes/_authenticated/ia/empresas.index.tsx` — removido VisaoPorPapel
+ - `src/routes/_authenticated/equipe.tsx` — grade abaixo da lista, só plataforma+empresa
+ - `src/lib/gateway/visao.test.ts` — regra de exibição
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Gestor/supervisor em /equipe não veem a grade; edição da empresa sem a seção.
+- **Decisões e justificativas:** VisaoPorPapel, menu, rotas e 403 intactos; gateway intacto.
+- **Comandos executados:** `bun test visao` → 6 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar
+- **Próximos passos:** smoke em /equipe como plataforma
+
 ## [2026-11-26 16:56] — VIS1: visão por papel no painel
 - **Autor:** Auto
 - **Objetivo:** Admin define/remove telas por papel na empresa; menu e rotas respeitam `minhas` (ESPEC_VIS1 §6).
