@@ -50,8 +50,8 @@ export function IfoodLojasEmpresa({ ctx }: { ctx: ContextoGateway }) {
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-200 bg-card px-3 py-2">
         <p className="text-sm text-ink-500">
-          Lojas do iFood ligadas a esta empresa. A Ticway faz a ligação depois que a loja autoriza o
-          aplicativo.
+          Lojas do iFood ligadas a esta empresa. A plataforma faz a ligação depois que a loja autoriza
+          o aplicativo de integração.
         </p>
         <Button
           type="button"

@@ -71,6 +71,9 @@ describe("ifood-lojas", () => {
     ).toBe("O iFood está indisponível. Tente de novo em instantes.");
     expect(rotuloSituacaoIfood("sem_permissao")).toBe("Sem permissão");
     expect(TEXTO_SEM_LOJA_EMPRESA).toMatch(/Portal do Parceiro/);
+    expect(TEXTO_SEM_LOJA_EMPRESA).toMatch(/aplicativo de integração/);
+    expect(TEXTO_SEM_LOJA_EMPRESA).toMatch(/a plataforma faz a ligação/);
+    expect(TEXTO_SEM_LOJA_EMPRESA).not.toMatch(/Ticway|SistemBR/i);
   });
 
   test("credenciais: só plataforma; status sem segredo; erros de gravação", () => {

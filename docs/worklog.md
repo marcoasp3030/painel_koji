@@ -1,3 +1,16 @@
+## [2026-11-27 20:11] — iFood: texto neutro sem Ticway
+- **Autor:** Auto
+- **Objetivo:** Remover o nome Ticway das telas do iFood (SaaS neutro).
+- **Arquivos alterados:**
+ - `IfoodLojasEmpresa.tsx` / `IfoodLojasPlataforma.tsx` / `ifood-lojas.ts` — “aplicativo de integração” / “plataforma”
+ - `ifood-lojas.test.ts` — confere texto neutro
+- **Resumo das mudanças:** Só textos de UI; e-mail de teste @ticway.com.br intacto; SistemBR não aparecia no src.
+- **Decisões e justificativas:** Gateway intacto.
+- **Comandos executados:** bun test ifood-lojas + publicar
+- **Erros e resoluções:** —
+- **Pendências / TODO:** —
+- **Próximos passos:** —
+
 ## [2026-11-27 17:20] — ATD-ALERTA: sino no lugar do toast infinito
 - **Autor:** Auto
 - **Objetivo:** Trocar avisos flutuantes presos por sino com contador e lista.

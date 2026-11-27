@@ -138,8 +138,8 @@ export function IfoodLojasPlataforma() {
       <IfoodCredenciais />
       <div className="flex shrink-0 flex-wrap items-center gap-2 border-b border-base-200 bg-card px-3 py-2">
         <p className="text-sm text-ink-500">
-          Lojas que autorizaram o aplicativo da Ticway no iFood. Só a plataforma liga cada uma a uma
-          empresa.
+          Lojas que autorizaram o aplicativo de integração no iFood. Só a plataforma liga cada uma a
+          uma empresa.
         </p>
         <Button
           type="button"

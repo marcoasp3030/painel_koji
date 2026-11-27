@@ -134,7 +134,7 @@ export function podeTrocarCredenciaisIfood(papel: string | null | undefined) {
 }
 
 export const TEXTO_SEM_LOJA_EMPRESA =
-  "A loja autoriza o aplicativo da Ticway no Portal do Parceiro do iFood. Depois disso, a Ticway faz a ligação à empresa.";
+  "A loja autoriza o aplicativo de integração no Portal do Parceiro do iFood. Depois disso, a plataforma faz a ligação à empresa.";
 
 export const TEXTO_CONFIRMACAO_DESLIGAR_IFOOD =
   "Desliga a loja desta empresa e apaga os dados guardados dela no gateway. Digite o nome da loja para confirmar.";
