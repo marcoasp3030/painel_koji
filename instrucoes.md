@@ -132,12 +132,12 @@
 - Com os dois desligados: aviso “Só salão…”. Lista: selo Entrega / Retirada / Entrega e retirada / Só salão.
 - Sem rota nova no gateway.
 
-## ATD-ALERTA: cliente aguardando atendente (14/11/2026)
+## ATD-ALERTA: cliente aguardando atendente (14/11/2026; sino 27/11/2026)
 
-- Selo global no topo (`ContadorAtendimento`): contagem da fila `GET conversas?aguardando=true`, poll 15 s / 60 s oculta.
-- Nova na fila: som (dois toques), toast persistente, título da aba, Notification API; 1ª carga sem som/toast.
-- Lembrete a cada 2 min (máx. 5); preferências em localStorage (som ligado por padrão, notificação, repetir).
-- Painel suspenso: Abrir / Assumir / Ver todas; Configurações pessoais em Segurança.
+- Sino no cabeçalho (`ContadorAtendimento`): badge vermelho com o total da fila `GET conversas?aguardando=true` (some se zero); poll 15 s / 60 s oculta.
+- Lista suspensa (mais antiga → nova): nome, motivo, tempo de espera, unidade; clique abre a conversa; Assumir; Ver todas → filtro Aguardando atendente.
+- Nova na fila: som (dois toques), sino treme ~2 s, toast curto ≤4 s (id único, não acumula); título da aba e Notification API; 1ª carga sem som.
+- Lembrete a cada 2 min (máx. 5); preferências em localStorage. Sem toast infinito.
 - Aba Fila nas Conversas: selo com cor por tempo (≤2 min dourado, 2–5 laranja, >5 vermelho).
 
 ## META1-a: WhatsApp oficial (Meta) no painel (14/11/2026)

@@ -123,7 +123,7 @@ O menu Pedidos, para administrador, plataforma e atendente, ocupa a altura da ja
 
 ## Alerta de atendimento (ATD-ALERTA)
 
-No topo de todas as telas, quem atende (funcionário, supervisor, gestor, plataforma) vê o selo de **clientes aguardando atendente** quando a fila não está vazia. Cor pela espera mais antiga (dourado ≤2 min, laranja 2–5, vermelho piscando acima de 5). Clique abre a lista (mais antiga primeiro) com Abrir conversa e Assumir. Conversa nova: som de chamada (dois toques, preferência ligada por padrão), toast persistente, título da aba se estiver oculta e notificação do navegador se permitida. A primeira carga da página só mostra o selo. Lembrete sonoro a cada 2 min (até 5 vezes) enquanto ninguém assume. Preferências em Segurança → Configurações pessoais e no painel do selo.
+No cabeçalho, um **sino** com contador vermelho mostra quantos clientes aguardam humano (some o número se for zero). Clique abre a lista (mais antiga primeiro: nome, motivo, tempo, unidade); clique no item abre a conversa; **Ver todas** vai ao filtro Aguardando atendente. Conversa nova: o sino treme ~2 s, toca a chamada e um toast curto some sozinho (não fica preso). Mantém título da aba, notificação do navegador, lembrete sonoro e preferências em Segurança.
 
 ## Conversas
 

@@ -1,11 +1,12 @@
 /**
- * ATD-ALERTA: selo global de clientes aguardando atendente (som + painel + toast).
+ * ATD-ALERTA: sino global de clientes aguardando atendente (som + lista + destaque).
+ * Sem toast infinito — o contador no sino e um pulso curto avisam a equipe.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Bell, BellOff, Headset, Volume2 } from "lucide-react";
+import { Bell, BellOff, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { atenderConversa, listarConversas } from "@/lib/gateway-conversas.functions";
@@ -16,7 +17,6 @@ import {
   EVENTO_ABRIR_FILA_ATENDIMENTO,
   EVENTO_ATENDIMENTO_PREFS,
   EVENTO_ATENDIMENTO_SOM,
-  classesSeloAlerta,
   conversasNovasNaFila,
   deveLembrar,
   definirLembreteAtendimento,
@@ -40,8 +40,15 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { PreferenciasAtendimento } from "./PreferenciasAtendimento";
 
 const CHAVE_EMPRESA = "luxbrain:gateway-empresa";
+/** Toast curto opcional: um só na tela, some sozinho. */
+const TOAST_NOVA_ID = "atendimento-nova";
+const DESTAQUE_MS = 2000;
 
 type EstadoLembrete = { toques: number; ultimoToqueEm: number };
+
+function rotuloUnidade(c: Conversa) {
+  return (c.unidade_preferida_nome || c.unidade_preferida || "").trim() || null;
+}
 
 export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | undefined }) {
   const fn = useServerFn(listarConversas);
@@ -56,13 +63,14 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
   const [lembrete, setLembrete] = useState(true);
   const [notif, setNotif] = useState(false);
   const [audioBloqueado, setAudioBloqueado] = useState(false);
+  const [destaque, setDestaque] = useState(false);
   const [abaOculta, setAbaOculta] = useState(
     () => typeof document !== "undefined" && document.hidden,
   );
   const visto = useRef<Map<string, string> | null>(null);
   const lembretes = useRef<Map<string, EstadoLembrete>>(new Map());
   const tituloBase = useRef<string | null>(null);
-  const toastsAbertos = useRef<Map<string, string | number>>(new Map());
+  const destaqueTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
@@ -103,6 +111,13 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
     return () => document.removeEventListener("visibilitychange", aoVis);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      window.clearTimeout(destaqueTimer.current);
+      toast.dismiss(TOAST_NOVA_ID);
+    };
+  }, []);
+
   const empresaEfetiva = papel === "plataforma" ? empresa : "vinculada";
   const habilitado =
     podeVerAlertaAtendimento(papel) && (papel !== "plataforma" || Boolean(empresa));
@@ -130,8 +145,12 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
     [q.data],
   );
   const total = fila.length;
-  const maisAntiga = fila[0]?.aguardando_atendente_desde ?? null;
-  const urgencia = urgenciaAlerta(maisAntiga, agora);
+
+  function pulsarSino() {
+    setDestaque(true);
+    window.clearTimeout(destaqueTimer.current);
+    destaqueTimer.current = window.setTimeout(() => setDestaque(false), DESTAQUE_MS);
+  }
 
   function avisarNova(c: Conversa) {
     const nome = nomeNaFila(c);
@@ -140,14 +159,17 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
       const ok = tocarChamadaAtendimento();
       if (!ok) setAudioBloqueado(true);
     }
-    const idToast = toast.message(`Aguardando humano — ${nome} — ${motivo}`, {
-      duration: Infinity,
+    pulsarSino();
+    // No máximo um toast curto; some sozinho (não fica preso).
+    toast.message(`Aguardando humano — ${nome}`, {
+      id: TOAST_NOVA_ID,
+      description: motivo,
+      duration: 4_000,
       action: {
         label: "Abrir",
         onClick: () => abrirConversa(c.conversation_id),
       },
     });
-    toastsAbertos.current.set(c.conversation_id, idToast);
     if (abaOculta && notif && typeof Notification !== "undefined" && Notification.permission === "granted") {
       try {
         new Notification("Aguardando humano", {
@@ -168,7 +190,6 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
     const anterior = visto.current;
     visto.current = atuais;
     if (anterior === null) {
-      // Primeira carga: só o selo; marca o relógio do lembrete sem tocar.
       for (const c of fila) {
         if (c.aguardando_atendente_desde) {
           lembretes.current.set(chaveFila(c), { toques: 0, ultimoToqueEm: Date.now() });
@@ -184,16 +205,9 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
     for (const k of [...lembretes.current.keys()]) {
       if (!atuais.has(k)) lembretes.current.delete(k);
     }
-    for (const id of [...toastsAbertos.current.keys()]) {
-      if (!fila.some((c) => c.conversation_id === id)) {
-        toast.dismiss(toastsAbertos.current.get(id));
-        toastsAbertos.current.delete(id);
-      }
-    }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- avisarNova usa estado atual
   }, [q.dataUpdatedAt, q.isSuccess, fila, som, notif, abaOculta]);
 
-  // Lembrete a cada 2 min (máx. 5) para quem segue sem atendente.
   useEffect(() => {
     if (!lembrete || !som || !q.isSuccess) return;
     const id = window.setInterval(() => {
@@ -201,7 +215,10 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
       for (const c of fila) {
         if (!c.aguardando_atendente_desde || c.atribuida_a) continue;
         const k = chaveFila(c);
-        const est = lembretes.current.get(k) ?? { toques: 0, ultimoToqueEm: Date.parse(c.aguardando_atendente_desde) };
+        const est = lembretes.current.get(k) ?? {
+          toques: 0,
+          ultimoToqueEm: Date.parse(c.aguardando_atendente_desde),
+        };
         if (
           !deveLembrar({
             atribuida_a: c.atribuida_a,
@@ -221,7 +238,6 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
     return () => window.clearInterval(id);
   }, [lembrete, som, q.isSuccess, fila]);
 
-  // Título da aba enquanto oculta e há fila.
   useEffect(() => {
     if (!habilitado) return;
     if (abaOculta && total > 0) {
@@ -256,8 +272,7 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
       }),
     onSuccess: (_r, c) => {
       toast.success("Atendimento assumido.");
-      toast.dismiss(toastsAbertos.current.get(c.conversation_id));
-      toastsAbertos.current.delete(c.conversation_id);
+      toast.dismiss(TOAST_NOVA_ID);
       void cache.invalidateQueries({ queryKey: ["conversas"] });
       abrirConversa(c.conversation_id);
     },
@@ -265,8 +280,7 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
   });
 
   function abrirConversa(id: string) {
-    toast.dismiss(toastsAbertos.current.get(id));
-    toastsAbertos.current.delete(id);
+    toast.dismiss(TOAST_NOVA_ID);
     setAberto(false);
     void navigate({ to: "/ia/conversas", search: { conversa: id, fila: true } });
   }
@@ -290,30 +304,32 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
     }
   }
 
-  if (!habilitado || !q.isSuccess || total <= 0) {
-    // Ainda mostra o botão "Ativar som" se bloqueado e há preferência ligada? Spec: no selo while blocked.
-    // Sem fila o selo some — ok.
-    return null;
-  }
+  if (!habilitado) return null;
+
+  const rotuloAria =
+    total > 0
+      ? `${total} cliente${total === 1 ? "" : "s"} aguardando humano`
+      : "Nenhum cliente aguardando humano";
 
   return (
     <Popover open={aberto} onOpenChange={setAberto}>
       <PopoverTrigger asChild>
         <button
           type="button"
-          className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${classesSeloAlerta(urgencia)}`}
-          aria-label={`${total} cliente${total === 1 ? "" : "s"} aguardando humano`}
-          title="Clientes aguardando humano"
+          className={`relative inline-flex size-9 items-center justify-center rounded-lg border border-base-200 bg-card text-ink-700 transition-colors hover:bg-purple-50 hover:text-purple-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+            destaque ? "motion-safe:animate-[sino-alerta_0.55s_ease-in-out_4]" : ""
+          } ${total > 0 ? "text-purple-800" : ""}`}
+          aria-label={rotuloAria}
+          title={rotuloAria}
         >
-          <Headset className="size-3.5 shrink-0" aria-hidden />
-          <span className="truncate">
-            Aguardando humano
-            <span className="ml-1 tabular-nums">· {total}</span>
-          </span>
-          {audioBloqueado && som ? (
-            <span className="shrink-0 rounded bg-black/20 px-1 text-[10px] font-medium normal-case">
-              Ativar som
+          <Bell className="size-4" aria-hidden />
+          {total > 0 ? (
+            <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold leading-none text-white tabular-nums">
+              {total > 99 ? "99+" : total}
             </span>
+          ) : null}
+          {audioBloqueado && som ? (
+            <span className="absolute -bottom-0.5 -left-0.5 size-2 rounded-full bg-gold-500 ring-2 ring-card" aria-hidden />
           ) : null}
         </button>
       </PopoverTrigger>
@@ -321,64 +337,95 @@ export function ContadorAtendimento({ papel }: { papel: PapelGateway | null | un
         <div className="border-b border-base-200 px-3 py-2">
           <p className="text-sm font-semibold text-ink-900">Aguardando humano</p>
           <p className="text-xs text-ink-500">
-            Cliente pediu ou foi transferido para a equipe · mais antiga primeiro
+            {total === 0
+              ? "Ninguém na fila agora"
+              : "Mais antiga primeiro · clique para abrir"}
           </p>
         </div>
         {audioBloqueado && som ? (
           <div className="flex items-center justify-between gap-2 border-b border-gold-300/40 bg-gold-300/20 px-3 py-2">
             <p className="text-xs text-gold-800">O navegador bloqueou o som até um clique.</p>
-            <Button type="button" size="sm" className="h-7 shrink-0 gap-1 px-2 text-xs" onClick={() => void ativarSom()}>
+            <Button
+              type="button"
+              size="sm"
+              className="h-7 shrink-0 gap-1 px-2 text-xs"
+              onClick={() => void ativarSom()}
+            >
               <Volume2 className="size-3.5" aria-hidden /> Ativar som
             </Button>
           </div>
         ) : null}
-        <ul className="max-h-72 overflow-y-auto">
-          {fila.map((c) => {
-            const u = urgenciaAlerta(c.aguardando_atendente_desde, agora);
-            return (
-              <li key={c.conversation_id} className="border-b border-base-200/70 px-3 py-2.5 last:border-0">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0 flex-1">
-                    <p className="truncate text-sm font-medium text-ink-900">{nomeNaFila(c)}</p>
-                    <p className="mt-0.5 text-xs text-ink-500">
-                      {rotuloMotivoAtendimento(c.aguardando_motivo)}
-                      {c.canal ? ` · ${c.canal_info?.nome || c.canal}` : ""}
-                    </p>
-                    <p className={`mt-0.5 text-xs font-medium ${u === "vermelho" ? "text-destructive" : u === "laranja" ? "text-orange-700" : "text-gold-700"}`}>
-                      aguardando há {c.aguardando_atendente_desde ? esperaCurta(c.aguardando_atendente_desde, agora) : "—"}
-                    </p>
-                    {c.atribuida_a ? (
-                      <p className="mt-0.5 text-[11px] text-ink-500">Atendente: {c.atribuida_a}</p>
-                    ) : null}
-                  </div>
-                  <span className={`mt-0.5 size-2 shrink-0 rounded-full ${u === "vermelho" ? "bg-destructive" : u === "laranja" ? "bg-orange-500" : "bg-gold-500"}`} aria-hidden />
-                </div>
-                <div className="mt-2 flex flex-wrap gap-1.5">
-                  <Button
+        {total > 0 ? (
+          <ul className="max-h-72 overflow-y-auto">
+            {fila.map((c) => {
+              const u = urgenciaAlerta(c.aguardando_atendente_desde, agora);
+              const unidade = rotuloUnidade(c);
+              return (
+                <li key={c.conversation_id} className="border-b border-base-200/70 last:border-0">
+                  <button
                     type="button"
-                    size="sm"
-                    variant="outline"
-                    className="h-7 px-2 text-xs"
+                    className="flex w-full items-start gap-2 px-3 py-2.5 text-left hover:bg-purple-50/80"
                     onClick={() => abrirConversa(c.conversation_id)}
                   >
-                    Abrir conversa
-                  </Button>
+                    <span
+                      className={`mt-1.5 size-2 shrink-0 rounded-full ${
+                        u === "vermelho"
+                          ? "bg-destructive"
+                          : u === "laranja"
+                            ? "bg-orange-500"
+                            : "bg-gold-500"
+                      }`}
+                      aria-hidden
+                    />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-medium text-ink-900">
+                        {nomeNaFila(c)}
+                      </span>
+                      <span className="mt-0.5 block text-xs text-ink-500">
+                        {rotuloMotivoAtendimento(c.aguardando_motivo)}
+                        {unidade ? ` · ${unidade}` : ""}
+                      </span>
+                      <span
+                        className={`mt-0.5 block text-xs font-medium ${
+                          u === "vermelho"
+                            ? "text-destructive"
+                            : u === "laranja"
+                              ? "text-orange-700"
+                              : "text-gold-700"
+                        }`}
+                      >
+                        há{" "}
+                        {c.aguardando_atendente_desde
+                          ? esperaCurta(c.aguardando_atendente_desde, agora)
+                          : "—"}
+                      </span>
+                    </span>
+                  </button>
                   {!c.atribuida_minha ? (
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="h-7 px-2 text-xs"
-                      disabled={assumir.isPending}
-                      onClick={() => assumir.mutate(c)}
-                    >
-                      Assumir
-                    </Button>
+                    <div className="flex justify-end px-3 pb-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="h-7 px-2 text-xs"
+                        disabled={assumir.isPending}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          assumir.mutate(c);
+                        }}
+                      >
+                        Assumir
+                      </Button>
+                    </div>
                   ) : null}
-                </div>
-              </li>
-            );
-          })}
-        </ul>
+                </li>
+              );
+            })}
+          </ul>
+        ) : (
+          <p className="px-3 py-4 text-center text-xs text-ink-500">
+            Quando alguém aguardar, aparece aqui e o sino avisa.
+          </p>
+        )}
         <div className="space-y-2 border-t border-base-200 px-3 py-2">
           <PreferenciasAtendimento
             usuario={usuario}

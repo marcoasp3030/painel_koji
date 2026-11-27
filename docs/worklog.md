@@ -1,3 +1,17 @@
+## [2026-11-27 17:20] — ATD-ALERTA: sino no lugar do toast infinito
+- **Autor:** Auto
+- **Objetivo:** Trocar avisos flutuantes presos por sino com contador e lista.
+- **Arquivos alterados:**
+ - `ContadorAtendimento.tsx` — sino + badge; pulso; toast curto id único; unidade na lista
+ - `styles.css` — `@keyframes sino-alerta`
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Toast Infinity removido; som, notificação, título da aba e lembrete mantidos; sino visível com fila vazia.
+- **Decisões e justificativas:** Toast opcional ≤4 s com `id` fixo (no máx. 1); destaque ~2 s no sino.
+- **Comandos executados:** publicar após commit
+- **Erros e resoluções:** —
+- **Pendências / TODO:** —
+- **Próximos passos:** smoke 3 na fila + nova + assumir
+
 ## [2026-11-27 15:35] — ATD-VAR: enviar atendente nas mensagens
 - **Autor:** Auto
 - **Objetivo:** POST mensagens com campo `atendente` (nome completo) para o gateway trocar `{atendente}`.
