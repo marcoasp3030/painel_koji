@@ -1506,15 +1506,18 @@ function Atendimento({
     email: me.data?.email ?? null,
   });
   const listaUnidadesTransf = useQuery({
-    queryKey: ["gestao", "unidades-transf1", ctx.empresa],
+    // empresa null = usuário da empresa; o servidor resolve pelo vínculo.
+    queryKey: ["gestao", "unidades-transf1", ctx.empresa ?? "vinculada"],
     queryFn: async () => {
       const r = await lerGestao({ data: { empresa: ctx.empresa, acao: "listar" } });
       if (!r.ok) throw new Error(r.erro.mensagem);
       return (r.dados as { itens: Unidade[] }).itens;
     },
-    enabled: dialogoTransferirUnidade && Boolean(ctx.empresa),
+    enabled: dialogoTransferirUnidade,
     staleTime: 30_000,
   });
+  const carregandoUnidades =
+    listaUnidadesTransf.isPending && listaUnidadesTransf.fetchStatus === "fetching";
   const destinosUnidade = unidadesParaTransferir(
     listaUnidadesTransf.data ?? [],
     conversa.unidade_preferida,
@@ -2613,11 +2616,11 @@ function Atendimento({
                 id="transf1-unidade"
                 className="flex h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
                 value={unidadeDestino}
-                disabled={transferirUnidade.isPending || listaUnidadesTransf.isLoading}
+                disabled={transferirUnidade.isPending || carregandoUnidades}
                 onChange={(e) => setUnidadeDestino(e.target.value)}
               >
                 <option value="">
-                  {listaUnidadesTransf.isLoading ? "Carregando…" : "Escolha a unidade"}
+                  {carregandoUnidades ? "Carregando…" : "Escolha a unidade"}
                 </option>
                 {destinosUnidade.map((u) => (
                   <option key={u.codigo!} value={u.codigo!}>
@@ -2625,7 +2628,15 @@ function Atendimento({
                   </option>
                 ))}
               </select>
-              {!listaUnidadesTransf.isLoading && destinosUnidade.length === 0 ? (
+              {carregandoUnidades ? (
+                <p className="text-xs text-ink-500">Carregando…</p>
+              ) : listaUnidadesTransf.isError ? (
+                <p className="text-xs text-destructive">
+                  {listaUnidadesTransf.error instanceof Error
+                    ? listaUnidadesTransf.error.message
+                    : "Não foi possível listar as unidades."}
+                </p>
+              ) : listaUnidadesTransf.isSuccess && destinosUnidade.length === 0 ? (
                 <p className="text-xs text-ink-500">Não há outra unidade ativa nesta empresa.</p>
               ) : null}
             </div>

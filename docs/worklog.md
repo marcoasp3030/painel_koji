@@ -1,3 +1,16 @@
+## [2026-11-27 14:09] — TRANSF1: lista de unidades com empresa nula
+- **Autor:** Auto
+- **Objetivo:** Janela Transferir unidade listar unidades para funcionário/supervisor/gestor.
+- **Arquivos alterados:**
+ - `Conversas.tsx` — `enabled: dialogoTransferirUnidade`; estados carregando/erro/vazio
+ - `instrucoes.md` — nota da correção
+- **Resumo das mudanças:** `Boolean(ctx.empresa)` impedia a busca (empresa só na plataforma). Servidor já resolve pelo vínculo.
+- **Decisões e justificativas:** Prévia sem link para funcionário (link_cardapio não projetado); POST transferir já aceita empresa nullish.
+- **Comandos executados:** publicar após commit
+- **Erros e resoluções:** lista vazia falsa → query nunca rodava
+- **Pendências / TODO:** —
+- **Próximos passos:** smoke funcionário By Koji (Consolação → outras)
+
 ## [2026-11-27 14:00] — TRANSF1: transferir unidade + {atendente}
 - **Autor:** Auto
 - **Objetivo:** Botão Transferir unidade (todos os papéis) + variável {atendente} (ESPEC_TRANSF1 §5–6).
