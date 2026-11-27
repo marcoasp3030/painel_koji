@@ -1078,6 +1078,13 @@ describe("rotas do atendimento alcançam quem atende", () => {
       AcessoNegado,
     );
   });
+  test("TRANSF1: transferir unidade a partir de funcionário", () => {
+    autorizar("funcionario", "POST", ["conversas", "c", "transferir"], { unidade: "morumbi" });
+    autorizar("supervisor", "POST", ["conversas", "c", "transferir"], {
+      unidade: "morumbi",
+      motivo: "errado",
+    });
+  });
   test("campo a mais no corpo é recusado", () => {
     expect(() =>
       autorizar("funcionario", "POST", ["respostas-rapidas"], { atalho: "a", dono: "outra" }),

@@ -65,7 +65,17 @@ import {
   listarNotas,
   obterCursorEventos,
   linkCardapioDaConversa,
+  transferirConversaUnidade,
 } from "@/lib/gateway-conversas.functions";
+import { gestao } from "@/lib/gateway-gestao.functions";
+import { getMe } from "@/lib/platform.functions";
+import type { Unidade } from "@/lib/gateway/gestao";
+import {
+  avisoTransferenciaUnidade,
+  LIMITE_MOTIVO_TRANSFERENCIA,
+  nomeAtendente,
+  unidadesParaTransferir,
+} from "@/lib/gateway/transf1";
 import {
   classesSeloAlerta,
   urgenciaAlerta,
@@ -1478,6 +1488,67 @@ function Atendimento({
   });
   const [dialogoFinalizar, setDialogoFinalizar] = useState(false);
   const [enviarMensagem, setEnviarMensagem] = useState(true);
+  // TRANSF1: transferir para outra unidade (todos os papéis; distinto de Transferir colega).
+  const [dialogoTransferirUnidade, setDialogoTransferirUnidade] = useState(false);
+  const [unidadeDestino, setUnidadeDestino] = useState<string>("");
+  const [motivoTransferencia, setMotivoTransferencia] = useState("");
+  const lerGestao = useServerFn(gestao);
+  const transferirUnidadeFn = useServerFn(transferirConversaUnidade);
+  const lerMe = useServerFn(getMe);
+  const me = useQuery({
+    queryKey: ["me"],
+    queryFn: () => lerMe(),
+    staleTime: 60_000,
+    retry: false,
+  });
+  const atendenteLogado = nomeAtendente({
+    fullName: me.data?.fullName ?? null,
+    email: me.data?.email ?? null,
+  });
+  const listaUnidadesTransf = useQuery({
+    queryKey: ["gestao", "unidades-transf1", ctx.empresa],
+    queryFn: async () => {
+      const r = await lerGestao({ data: { empresa: ctx.empresa, acao: "listar" } });
+      if (!r.ok) throw new Error(r.erro.mensagem);
+      return (r.dados as { itens: Unidade[] }).itens;
+    },
+    enabled: dialogoTransferirUnidade && Boolean(ctx.empresa),
+    staleTime: 30_000,
+  });
+  const destinosUnidade = unidadesParaTransferir(
+    listaUnidadesTransf.data ?? [],
+    conversa.unidade_preferida,
+  );
+  const unidadeEscolhida = destinosUnidade.find((u) => u.codigo === unidadeDestino) ?? null;
+  const previaAvisoUnidade = unidadeEscolhida
+    ? avisoTransferenciaUnidade(
+        unidadeEscolhida.nome,
+        unidadeEscolhida.link_cardapio ?? null,
+      )
+    : null;
+  const transferirUnidade = useMutation({
+    mutationFn: () =>
+      transferirUnidadeFn({
+        data: {
+          empresa: ctx.empresa,
+          conversa: conversaId,
+          unidade: unidadeDestino,
+          ...(motivoTransferencia.trim()
+            ? { motivo: motivoTransferencia.trim().slice(0, LIMITE_MOTIVO_TRANSFERENCIA) }
+            : {}),
+        },
+      }),
+    onSuccess: (r) => {
+      setDialogoTransferirUnidade(false);
+      setUnidadeDestino("");
+      setMotivoTransferencia("");
+      toast.success(`Conversa transferida para ${r.rotulo}`);
+      void cache.invalidateQueries({ queryKey: ["conversas", ctx.empresa] });
+      void mensagens.refetch();
+    },
+    onError: (e: Error) => toast.error(e.message),
+    retry: false,
+  });
   const lerRot = useServerFn(lerRoteiro);
   // Supervisor+ lê o roteiro para a prévia; funcionário usa o texto padrão (gateway não libera GET roteiro).
   const roteiroPrevia = useQuery({
@@ -1734,7 +1805,11 @@ function Atendimento({
     texto: modo === "mensagem" ? texto : "",
     escrever,
     campo: campoTexto,
-    dados: { nome: primeiroNome(conversa), unidade: unidade ?? null },
+    dados: {
+      nome: primeiroNome(conversa),
+      unidade: unidade ?? null,
+      atendente: atendenteLogado,
+    },
   });
   const pendentes = modo === "mensagem" ? variaveisPendentes(texto) : [];
   const podeEnviar =
@@ -1958,6 +2033,22 @@ function Atendimento({
                 }}
               >
                 {temProxima ? "Finalizar e próxima" : "Finalizar conversa"}
+              </Button>
+            ) : null}
+            {!encerrada ? (
+              <Button
+                variant="outline"
+                size="sm"
+                className="h-8 px-2.5"
+                disabled={transferirUnidade.isPending}
+                title="Passa a conversa para outra unidade da empresa"
+                onClick={() => {
+                  setUnidadeDestino("");
+                  setMotivoTransferencia("");
+                  setDialogoTransferirUnidade(true);
+                }}
+              >
+                Transferir unidade
               </Button>
             ) : null}
             {podeTransferir ? (
@@ -2497,6 +2588,89 @@ function Atendimento({
           </SheetContent>
         </Sheet>
       )}
+
+      <AlertDialog
+        open={dialogoTransferirUnidade}
+        onOpenChange={(aberto) => {
+          if (transferirUnidade.isPending) return;
+          setDialogoTransferirUnidade(aberto);
+        }}
+      >
+        <AlertDialogContent className="max-w-md">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Transferir para outra unidade</AlertDialogTitle>
+            <AlertDialogDescription>
+              A conversa sai de você e vai para a fila da unidade escolhida. O cliente recebe um
+              aviso com o link do cardápio.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-3 py-1">
+            <div className="space-y-1.5">
+              <label htmlFor="transf1-unidade" className="text-sm font-medium text-ink-900">
+                Unidade
+              </label>
+              <select
+                id="transf1-unidade"
+                className="flex h-9 w-full rounded-md border border-input bg-card px-2 text-sm"
+                value={unidadeDestino}
+                disabled={transferirUnidade.isPending || listaUnidadesTransf.isLoading}
+                onChange={(e) => setUnidadeDestino(e.target.value)}
+              >
+                <option value="">
+                  {listaUnidadesTransf.isLoading ? "Carregando…" : "Escolha a unidade"}
+                </option>
+                {destinosUnidade.map((u) => (
+                  <option key={u.codigo!} value={u.codigo!}>
+                    {u.nome}
+                  </option>
+                ))}
+              </select>
+              {!listaUnidadesTransf.isLoading && destinosUnidade.length === 0 ? (
+                <p className="text-xs text-ink-500">Não há outra unidade ativa nesta empresa.</p>
+              ) : null}
+            </div>
+            <div className="space-y-1.5">
+              <label htmlFor="transf1-motivo" className="text-sm font-medium text-ink-900">
+                Motivo <span className="font-normal text-ink-500">(opcional)</span>
+              </label>
+              <Input
+                id="transf1-motivo"
+                maxLength={LIMITE_MOTIVO_TRANSFERENCIA}
+                value={motivoTransferencia}
+                disabled={transferirUnidade.isPending}
+                onChange={(e) => setMotivoTransferencia(e.target.value)}
+                placeholder="Ex.: cliente escolheu a unidade errada"
+              />
+              <p className="text-[10px] text-ink-500">
+                {motivoTransferencia.length}/{LIMITE_MOTIVO_TRANSFERENCIA}
+              </p>
+            </div>
+            {previaAvisoUnidade ? (
+              <div className="rounded-md border border-base-200 bg-base-50 px-3 py-2">
+                <p className="text-[10px] font-medium uppercase tracking-wide text-ink-500">
+                  Aviso ao cliente
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-ink-900">{previaAvisoUnidade}</p>
+              </div>
+            ) : null}
+            <p className="rounded-md border border-gold-300/60 bg-gold-300/15 px-3 py-2 text-xs text-ink-800">
+              O carrinho do cliente será esvaziado (itens da outra unidade).
+            </p>
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={transferirUnidade.isPending}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!unidadeDestino || transferirUnidade.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                transferirUnidade.mutate();
+              }}
+            >
+              {transferirUnidade.isPending ? "Transferindo…" : "Transferir"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <AlertDialog
         open={dialogoFinalizar}

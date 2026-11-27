@@ -1,3 +1,12 @@
+## TRANSF1: transferir conversa para outra unidade (27/11/2026)
+
+- Botão **Transferir unidade** no cabeçalho da conversa (todos os papéis), perto de Finalizar. Distinto de **Transferir** (colega, supervisor+).
+- Diálogo: unidades ativas sem a atual (`GET …/unidades`), motivo opcional ≤200, prévia do aviso + aviso de carrinho se `pedido_aberto`.
+- `POST …/conversas/{c}/transferir` com `{unidade, motivo?}`. Sucesso: toast e conversa em Aguardando atendente. Erros ESPEC §2.
+- Motivo `transferida_unidade` → "Transferida de unidade".
+- Respostas rápidas: variável `{atendente}` = `full_name` ou local-part do login (`/boasvindas` no By Koji).
+- Gateway intacto (`9def9c2`). Contrato: `gateway/docs/ESPEC_TRANSF1.md` §5–6.
+
 ## FIN1: Finalizar conversa com mensagem (27/11/2026)
 
 - Botão **Finalizar conversa** (ou **Finalizar e próxima**) no cabeçalho, para todos os papéis da empresa.

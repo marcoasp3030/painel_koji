@@ -84,7 +84,12 @@ export type Conversa = {
   ultima_em: string | null;
   aguardando_atendente_desde: string | null;
   aguardando_motivo:
-    "erro_agente" | "tempo_esgotado" | "circuito_aberto" | "entrega_incerta" | null;
+    | "erro_agente"
+    | "tempo_esgotado"
+    | "circuito_aberto"
+    | "entrega_incerta"
+    | "transferida_unidade"
+    | null;
   encerrada_em?: string | null;
   desfecho?: string | null;
   atualizado_em?: string | null;
@@ -273,11 +278,13 @@ export function chaveNovidades(usuario: string, empresa: string) {
 export function juntarMensagens(...paginas: MensagemGateway[][]) {
   return [...new Map(paginas.flat().map((m) => [m.id, m])).values()].sort((a, b) => a.id - b.id);
 }
-export const MOTIVO_ATENDENTE = {
+export const MOTIVO_ATENDENTE: Record<string, string> = {
   erro_agente: "o agente deu erro",
   tempo_esgotado: "o agente demorou demais",
   circuito_aberto: "agente pausado por falhas seguidas",
   entrega_incerta: "não sabemos se a resposta chegou ao cliente",
+  // TRANSF1
+  transferida_unidade: "Transferida de unidade",
 };
 export function seloEspera(desde: string, agora = Date.now()) {
   const minutos = Math.max(0, Math.floor((agora - Date.parse(desde)) / 60000));

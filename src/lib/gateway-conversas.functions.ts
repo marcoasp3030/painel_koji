@@ -248,6 +248,52 @@ export const atribuirConversa = createServerFn({ method: "POST" })
     });
   });
 
+/** TRANSF1: transferir a conversa para outra unidade (funcionário+). */
+export const transferirConversaUnidade = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        empresa,
+        conversa,
+        unidade: z
+          .string()
+          .regex(/^[a-z0-9][a-z0-9_]{0,39}$/, "Escolha a unidade de destino."),
+        motivo: z.string().trim().max(200).optional(),
+      })
+      .parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    const g = await import("./gateway/painel.server");
+    return g.executar(context, async (sessao) => {
+      const t = await sessao.tenant(data.empresa);
+      await (await import("./gateway/ocultos")).exigirConversaVisivel(t, data.conversa);
+      const motivo = (data.motivo ?? "").trim();
+      try {
+        return (
+          await t.chamar<{
+            ok: boolean;
+            unidade: string;
+            rotulo: string;
+            itens_removidos: number;
+            send_mode: string;
+            aviso_ao_cliente: string;
+          }>("POST", ["conversas", data.conversa, "transferir"], {
+            corpo: {
+              unidade: data.unidade,
+              ...(motivo ? { motivo } : {}),
+            },
+          })
+        ).dados;
+      } catch (e) {
+        const { GatewayErro } = await import("./gateway/erros");
+        const { mensagemErroTransferirUnidade } = await import("./gateway/transf1");
+        if (e instanceof GatewayErro) throw new Error(mensagemErroTransferirUnidade(e));
+        throw e;
+      }
+    });
+  });
+
 /** CONV-EXC: soft-delete. Sem corpo; só gestor e plataforma. */
 export const excluirConversa = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

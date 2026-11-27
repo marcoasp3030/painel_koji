@@ -33,7 +33,12 @@ import {
 } from "@/lib/gateway/respostas-rapidas";
 import type { ContextoGateway } from "./Gateway";
 
-type DadosConversa = { nome: string | null; unidade: string | null };
+type DadosConversa = {
+  nome: string | null;
+  unidade: string | null;
+  /** TRANSF1: nome de quem está logado (`{atendente}`). */
+  atendente?: string | null;
+};
 
 function SeloEscopo({ escopo }: { escopo: EscopoResposta }) {
   const Icone = escopo === "equipe" ? Users : UserRound;

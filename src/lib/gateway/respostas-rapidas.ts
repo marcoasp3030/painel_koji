@@ -88,8 +88,10 @@ export const VARIAVEIS_RESPOSTA = [
   { chave: "saudacao", ajuda: "Bom dia, Boa tarde ou Boa noite" },
   { chave: "nome", ajuda: "Primeiro nome do contato" },
   { chave: "unidade", ajuda: "Unidade preferida do contato" },
+  // TRANSF1 / boas-vindas
+  { chave: "atendente", ajuda: "Seu nome (de quem está atendendo)" },
 ] as const;
-const PADRAO_VARIAVEL = /\{(saudacao|nome|unidade)\}/g;
+const PADRAO_VARIAVEL = /\{(saudacao|nome|unidade|atendente)\}/g;
 
 export function saudacaoDoDia(agora = Date.now()) {
   const hora = Number(
@@ -117,11 +119,17 @@ export function primeiroNome(contato: {
 /** O que a conversa não sabe fica como está, para a pessoa completar antes de enviar. */
 export function aplicarVariaveis(
   texto: string,
-  dados: { nome?: string | null; unidade?: string | null; agora?: number },
+  dados: {
+    nome?: string | null;
+    unidade?: string | null;
+    atendente?: string | null;
+    agora?: number;
+  },
 ) {
   return texto.replace(PADRAO_VARIAVEL, (marca, chave: string) => {
     if (chave === "saudacao") return saudacaoDoDia(dados.agora);
-    const valor = chave === "nome" ? dados.nome : dados.unidade;
+    const valor =
+      chave === "nome" ? dados.nome : chave === "unidade" ? dados.unidade : dados.atendente;
     return valor?.trim() ? valor.trim() : marca;
   });
 }

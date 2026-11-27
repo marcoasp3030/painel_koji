@@ -165,6 +165,10 @@ Na conversa aberta, gestor e plataforma veem **Excluir conversa** no menu de aç
 
 Em **Usuários da empresa** (`/equipe`), o admin da plataforma (com empresa escolhida) tem a aba **Visão por papel** e define quais telas gestor, supervisor e funcionário veem — só dá para tirar do padrão. Gestor e supervisor não veem essa aba. O menu e o endereço direto respeitam a lista `minhas`; se o gateway responder 403 `tela_oculta`, aparece a mesma mensagem. Usuários é bloqueado no próprio painel. Contrato: `gateway/docs/ESPEC_VIS1.md` (gateway `1db5fb7`).
 
+## Transferir unidade (TRANSF1)
+
+Na conversa, qualquer papel vê **Transferir unidade** (não confundir com transferir para um colega). Escolhe outra unidade ativa, motivo opcional e confirma; o cliente recebe o aviso com o link do cardápio e a conversa vai para **Aguardando atendente**. Respostas rápidas aceitam `{atendente}` (nome de quem está logado). Contrato: `gateway/docs/ESPEC_TRANSF1.md`.
+
 ## Finalizar conversa (FIN1)
 
 Na conversa, qualquer papel da empresa vê **Finalizar conversa**. A confirmação permite enviar (ou não) a mensagem de encerramento — a mesma do menu fixo "Finalizar", com o primeiro nome do cliente. Depois o bot volta a atender. Contrato: `gateway/docs/ESPEC_FIN1.md`.

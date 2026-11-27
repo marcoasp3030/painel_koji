@@ -1,3 +1,20 @@
+## [2026-11-27 14:00] — TRANSF1: transferir unidade + {atendente}
+- **Autor:** Auto
+- **Objetivo:** Botão Transferir unidade (todos os papéis) + variável {atendente} (ESPEC_TRANSF1 §5–6).
+- **Arquivos alterados:**
+ - `transf1.ts` + `transf1.test.ts` — prévia, erros, unidades, nomeAtendente
+ - `modulo.server.ts` / `gateway-conversas.functions.ts` — POST transferir FUNC
+ - `conversas.ts` / `atendimento-alerta.ts` — motivo transferida_unidade
+ - `respostas-rapidas.ts` + `RespostasRapidas.tsx` / `Conversas.tsx` — {atendente} + diálogo
+ - `platform.functions.ts` — getMe.fullName; `erros.ts` — frases TRANSF1
+ - `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Transferir unidade ≠ Transferir colega; funcionário pode; carrinho avisado se pedido_aberto; gateway intacto.
+- **Decisões e justificativas:** Erros TRANSF1 no server fn (502/encerrada distintos do FIN1); rótulo na prévia = nome da unidade (gateway usa rotulo do menu).
+- **Comandos executados:** `docker … bun test transf1 + respostas-rapidas` → 17 OK
+- **Erros e resoluções:** teste 400 usava corpo sem `detail` (formato FastAPI) → ajustado
+- **Pendências / TODO:** —
+- **Próximos passos:** smoke funcionário Consolação→Morumbi; /boasvindas
+
 ## [2026-11-27 13:51] — FIN1: Finalizar conversa com mensagem
 - **Autor:** Auto
 - **Objetivo:** Botão Finalizar para todos os papéis, com prévia e enviar_mensagem (ESPEC_FIN1 §4).

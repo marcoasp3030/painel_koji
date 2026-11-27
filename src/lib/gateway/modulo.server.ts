@@ -281,6 +281,13 @@ const REGRAS: Regra[] = [
     papeis: SUP,
     corpo: soChaves(["para"], "Campos de transferência inválidos."),
   },
+  // TRANSF1: transferir conversa para outra unidade (funcionário+). Distinto de atribuir colega.
+  {
+    metodo: "POST",
+    caminho: ["conversas", "*", "transferir"],
+    papeis: FUNC,
+    corpo: soChaves(["unidade", "motivo"], "Campos de transferência de unidade inválidos."),
+  },
   // CONV-EXC: soft-delete da conversa (gestor+). Sem corpo.
   { metodo: "POST", caminho: ["conversas", "*", "excluir"], papeis: GEST, corpo: semCorpo },
   // Busca na conversa, envio de arquivo, etiquetas e números da operação.

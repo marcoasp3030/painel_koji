@@ -171,6 +171,8 @@ export const MOTIVO_ATENDENTE_ALERTA: Record<string, string> = {
   transferido_pelo_agente: "agente transferiu",
   silencio_sem_motivo: "agente ficou em silêncio",
   reclamacao: "reclamação",
+  // TRANSF1
+  transferida_unidade: "Transferida de unidade",
 };
 
 export function rotuloMotivoAtendimento(motivo: string | null | undefined) {

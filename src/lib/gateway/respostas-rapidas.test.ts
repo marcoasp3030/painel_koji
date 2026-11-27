@@ -74,11 +74,19 @@ test("aplicarVariaveis preenche o que sabe e deixa o resto para a pessoa", () =>
       agora,
     }),
   ).toBe("Bom dia, Ana! Unidade Centro.");
+  expect(
+    aplicarVariaveis("{saudacao}, {nome}! Eu sou {atendente}.", {
+      nome: "Ana",
+      atendente: "Celina",
+      agora,
+    }),
+  ).toBe("Bom dia, Ana! Eu sou Celina.");
   const parcial = aplicarVariaveis("{saudacao}, {nome}!", { nome: null, agora });
   expect(parcial).toBe("Bom dia, {nome}!");
   expect(variaveisPendentes(parcial)).toEqual(["{nome}"]);
   expect(variaveisPendentes("{nome} e {nome} {unidade}")).toEqual(["{nome}", "{unidade}"]);
   expect(variaveisPendentes("Texto com {chaves} livres")).toEqual([]);
+  expect(variaveisPendentes("Oi {atendente}")).toEqual(["{atendente}"]);
 });
 
 test("primeiroNome não transforma telefone em nome", () => {

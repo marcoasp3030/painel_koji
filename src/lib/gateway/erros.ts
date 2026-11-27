@@ -181,6 +181,9 @@ export function mensagemParaUsuario(erro: GatewayErro): string {
     return "Esta conversa está com outra pessoa. Transfira para você antes de responder.";
   if (erro.status === 409 && erro.detalhes["campo"] === "encerrada")
     return "Esta conversa está encerrada.";
+  // TRANSF1: conversa simulada não transfere.
+  if (erro.status === 409 && erro.detalhes["campo"] === "simulada")
+    return "Conversa de simulação não pode ser transferida";
   // FIN1: finalizar conversa.
   if (
     erro.status === 409 &&
@@ -194,6 +197,7 @@ export function mensagemParaUsuario(erro: GatewayErro): string {
       erro.detalhes["detail"] === "CHANNEL_UNAVAILABLE")
   )
     return "Canal indisponível";
+  // FIN1 502 (finalizar). TRANSF1 usa mensagemErroTransferirUnidade na tela.
   if (erro.status === 502)
     return "A mensagem não saiu; a conversa não foi finalizada. Tente de novo ou finalize sem mensagem.";
   if (erro.status === 409 && erro.detalhes["campo"] === "nome")
@@ -205,8 +209,12 @@ export function mensagemParaUsuario(erro: GatewayErro): string {
     return `${erro.message} Tente em ${erro.tentarApos} s.`;
   }
   const motivo = typeof erro.detalhes["motivo"] === "string" ? erro.detalhes["motivo"] : null;
-  // VIS1 PUT: motivos de validação do corpo.
+  // TRANSF1 + VIS1: validação 400.
   if (erro.status === 400) {
+    if (erro.detalhes["campo"] === "unidade" && motivo === "inexistente")
+      return "Unidade não encontrada";
+    if (erro.detalhes["campo"] === "unidade" && motivo === "mesma_unidade")
+      return "A conversa já está nesta unidade";
     const fraseVisao = {
       papel_invalido: "Papel inválido na visão.",
       tela_inexistente: "Essa tela não existe no catálogo.",

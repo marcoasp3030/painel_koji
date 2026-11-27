@@ -39,6 +39,8 @@ async function resolveMe(context: Ctx) {
   return {
     userId: context.userId,
     email: (context.claims["email"] as string) ?? membership?.email ?? null,
+    /** TRANSF1: nome para `{atendente}` nas respostas rápidas. */
+    fullName: (membership?.full_name as string | null | undefined) ?? null,
     isSuperAdmin,
     isTenantAdmin: Boolean(membership?.is_tenant_admin),
     tenant: tenantRow
