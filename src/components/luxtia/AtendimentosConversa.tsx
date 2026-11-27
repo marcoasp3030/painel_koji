@@ -45,7 +45,8 @@ export function AtendimentosConversa({
   ler,
   agir,
   mudou,
-  podeEncerrar = true,
+  /** Reabrir último atendimento (supervisor+). Finalizar fica no cabeçalho (FIN1). */
+  podeReabrir = true,
 }: {
   atual?: AtendimentoConversa | null | undefined;
   selecionado: string;
@@ -53,7 +54,7 @@ export function AtendimentosConversa({
   ler: (cursor?: number) => Promise<RespostaEnc1>;
   agir: (acao: "encerrar" | "reabrir") => Promise<RespostaEnc1>;
   mudou: () => void;
-  podeEncerrar?: boolean;
+  podeReabrir?: boolean;
 }) {
   const [pagina, setPagina] = useState<PaginaAtendimentos | null>(null),
     [erro, setErro] = useState(""),
@@ -74,19 +75,12 @@ export function AtendimentosConversa({
     };
   }, [ler, revisao, atual?.id, atual?.estado]);
   const ultimo = pagina?.itens[0] ?? atual;
-  async function acao(op: "encerrar" | "reabrir") {
-    if (
-      !window.confirm(
-        op === "encerrar"
-          ? "Encerrar o atendimento atual? Nenhuma mensagem será enviada ao cliente."
-          : "Reabrir o último atendimento?",
-      )
-    )
-      return;
+  async function reabrir() {
+    if (!window.confirm("Reabrir o último atendimento?")) return;
     setBusy(true);
     setErro("");
     try {
-      const r = await agir(op);
+      const r = await agir("reabrir");
       if (!r.ok) setErro(r.mensagem);
       else selecionar((r.dados as { atendimento: AtendimentoConversa }).atendimento.id);
       setRevisao((x) => x + 1);
@@ -118,16 +112,11 @@ export function AtendimentosConversa({
     <section aria-label="Atendimentos" className="space-y-2 border-b bg-purple-50/40 px-4 py-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ResumoAtendimento atendimento={ultimo} />
-        {ultimo && podeEncerrar && (
-          <Button
-            size="sm"
-            variant="outline"
-            disabled={busy || !pagina}
-            onClick={() => void acao(ultimo.estado === "encerrado" ? "reabrir" : "encerrar")}
-          >
-            {ultimo.estado === "encerrado" ? "Reabrir último atendimento" : "Encerrar atendimento"}
+        {ultimo && podeReabrir && ultimo.estado === "encerrado" ? (
+          <Button size="sm" variant="outline" disabled={busy || !pagina} onClick={() => void reabrir()}>
+            Reabrir último atendimento
           </Button>
-        )}
+        ) : null}
       </div>
       {erro && (
         <p role="alert" className="text-sm text-red-700">

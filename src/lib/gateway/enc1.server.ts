@@ -26,11 +26,19 @@ export async function executarEnc1(
       );
       return { ok: true, dados: r.dados };
     }
-    const r = await t.chamar<{ atendimento: AtendimentoConversa }>(
-      "POST",
-      ["conversas", d.conversa, d.acao],
-      d.acao === "encerrar" ? { corpo: { motivo: "manual" } } : {},
-    );
+    const r = await t.chamar<{
+      atendimento: AtendimentoConversa;
+      mensagem?: string | null;
+    }>("POST", ["conversas", d.conversa, d.acao], {
+      ...(d.acao === "encerrar"
+        ? {
+            corpo: {
+              motivo: "manual",
+              ...(d.enviar_mensagem === undefined ? {} : { enviar_mensagem: d.enviar_mensagem }),
+            },
+          }
+        : {}),
+    });
     return { ok: true, dados: r.dados };
   } catch (e) {
     if (e instanceof GatewayErro)
@@ -38,10 +46,8 @@ export async function executarEnc1(
         ok: false,
         status: e.status,
         mensagem:
-          e.status === 409
-            ? d.acao === "reabrir"
-              ? "Só o último atendimento pode ser reaberto, e apenas se não houver outro aberto. Atualize e confira o último atendimento."
-              : "Não há atendimento aberto para encerrar. Atualize a conversa."
+          d.acao === "reabrir" && e.status === 409
+            ? "Só o último atendimento pode ser reaberto, e apenas se não houver outro aberto. Atualize e confira o último atendimento."
             : mensagemParaUsuario(e),
       };
     throw e;

@@ -24,7 +24,18 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { dataHora, type ContextoGateway } from "./Gateway";
 import { Iniciais } from "./Superficie";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import {
@@ -37,6 +48,7 @@ import {
 import { Textarea } from "@/components/ui/textarea";
 import { listarAgentes } from "@/lib/gateway-agentes.functions";
 import { listarCanais } from "@/lib/gateway-canais.functions";
+import { lerRoteiro } from "@/lib/gateway-roteiro.functions";
 import { historicoConversa } from "@/lib/gateway-simular.functions";
 import {
   acompanharConversas,
@@ -96,7 +108,7 @@ import {
   seloEspera,
 } from "@/lib/gateway/conversas";
 import { ROTULO_ATENDIMENTO } from "@/lib/gateway/enc1";
-import { avisoCabecalhoAtendente } from "@/lib/gateway/roteiro";
+import { avisoCabecalhoAtendente, previaEncerramento } from "@/lib/gateway/roteiro";
 import { primeiroNome, variaveisPendentes } from "@/lib/gateway/respostas-rapidas";
 import { ROTULO_STATUS, type StatusPedido } from "@/lib/gateway/pedidos";
 import { Link } from "@tanstack/react-router";
@@ -1301,8 +1313,17 @@ function Atendimento({
     [enc, ctx.empresa, conversa.conversation_id],
   );
   const agirAtendimento = useCallback(
-    (acao: "encerrar" | "reabrir") =>
-      enc({ data: { empresa: ctx.empresa, conversa: conversa.conversation_id, acao } }),
+    (acao: "encerrar" | "reabrir", opcoes?: { enviar_mensagem?: boolean }) =>
+      enc({
+        data: {
+          empresa: ctx.empresa,
+          conversa: conversa.conversation_id,
+          acao,
+          ...(acao === "encerrar" && opcoes?.enviar_mensagem !== undefined
+            ? { enviar_mensagem: opcoes.enviar_mensagem }
+            : {}),
+        },
+      }),
     [enc, ctx.empresa, conversa.conversation_id],
   );
   const buscar = useServerFn(historicoConversa),
@@ -1455,30 +1476,46 @@ function Atendimento({
     onError: (e: Error) => toast.error(e.message),
     retry: false,
   });
-  const encerrarEProxima = useMutation({
-    mutationFn: () => agirAtendimento("encerrar"),
+  const [dialogoFinalizar, setDialogoFinalizar] = useState(false);
+  const [enviarMensagem, setEnviarMensagem] = useState(true);
+  const lerRot = useServerFn(lerRoteiro);
+  // Supervisor+ lê o roteiro para a prévia; funcionário usa o texto padrão (gateway não libera GET roteiro).
+  const roteiroPrevia = useQuery({
+    queryKey: ["gateway", "roteiro-fin1", ctx.empresa, conversa.agente_id],
+    queryFn: () => lerRot({ data: { empresa: ctx.empresa, agente: conversa.agente_id } }),
+    enabled:
+      dialogoFinalizar &&
+      Boolean(conversa.agente_id) &&
+      peloMenos(ctx.papel, "supervisor"),
+    staleTime: 30_000,
+    retry: false,
+  });
+  const textoPrevia = previaEncerramento(
+    roteiroPrevia.data?.roteiro ?? null,
+    primeiroNome({
+      nome_exibicao: conversa.nome_exibicao,
+      nome: conversa.nome,
+      nome_origem: conversa.nome_origem,
+    }),
+  );
+  const finalizarConversa = useMutation({
+    mutationFn: () => agirAtendimento("encerrar", { enviar_mensagem: enviarMensagem }),
     onSuccess: (r) => {
-      setConfirmaEncerrar(false);
       if (!r.ok) {
         toast.error(r.mensagem);
         return;
       }
-      toast.success("Atendimento encerrado.");
+      setDialogoFinalizar(false);
+      toast.success(
+        enviarMensagem ? "Conversa finalizada. Mensagem enviada ao cliente." : "Conversa finalizada.",
+      );
       void cache.invalidateQueries({ queryKey: ["conversas", ctx.empresa] });
+      void mensagens.refetch();
       depoisDeEncerrar();
     },
-    onError: (e: Error) => {
-      setConfirmaEncerrar(false);
-      toast.error(e.message);
-    },
+    onError: (e: Error) => toast.error(e.message),
     retry: false,
   });
-  const [confirmaEncerrar, setConfirmaEncerrar] = useState(false);
-  useEffect(() => {
-    if (!confirmaEncerrar) return;
-    const t = window.setTimeout(() => setConfirmaEncerrar(false), 4000);
-    return () => window.clearTimeout(t);
-  }, [confirmaEncerrar]);
   // Busca dentro da conversa.
   const [buscando, setBuscando] = useState(false);
   const [termo, setTermo] = useState("");
@@ -1797,7 +1834,7 @@ function Atendimento({
         selecionar={setAtendimentoId}
         ler={lerAtendimentos}
         agir={agirAtendimento}
-        podeEncerrar={peloMenos(ctx.papel, "supervisor")}
+        podeReabrir={peloMenos(ctx.papel, "supervisor")}
         mudou={() => {
           void cache.invalidateQueries({ queryKey: ["conversas", ctx.empresa] });
           void mensagens.refetch();
@@ -1902,25 +1939,25 @@ function Atendimento({
                 Devolver
               </Button>
             ) : null}
-            {peloMenos(ctx.papel, "supervisor") &&
-            !encerrada &&
+            {!encerrada &&
             conversa.atendimento &&
             conversa.atendimento.estado !== "encerrado" ? (
               <Button
-                variant={confirmaEncerrar ? "destructive" : "outline"}
+                variant="outline"
                 size="sm"
                 className="h-8 px-2.5"
-                disabled={encerrarEProxima.isPending}
-                title="Encerra o atendimento e abre quem aguarda há mais tempo. Nada é enviado ao cliente."
-                onClick={() =>
-                  confirmaEncerrar ? encerrarEProxima.mutate() : setConfirmaEncerrar(true)
+                disabled={finalizarConversa.isPending}
+                title={
+                  temProxima
+                    ? "Finaliza e abre quem aguarda há mais tempo."
+                    : "Finaliza a conversa e devolve o bot ao cliente."
                 }
+                onClick={() => {
+                  setEnviarMensagem(true);
+                  setDialogoFinalizar(true);
+                }}
               >
-                {confirmaEncerrar
-                  ? "Confirmar encerramento"
-                  : temProxima
-                    ? "Encerrar e próxima"
-                    : "Encerrar"}
+                {temProxima ? "Finalizar e próxima" : "Finalizar conversa"}
               </Button>
             ) : null}
             {podeTransferir ? (
@@ -2460,6 +2497,58 @@ function Atendimento({
           </SheetContent>
         </Sheet>
       )}
+
+      <AlertDialog
+        open={dialogoFinalizar}
+        onOpenChange={(aberto) => {
+          if (finalizarConversa.isPending) return;
+          setDialogoFinalizar(aberto);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Finalizar conversa?</AlertDialogTitle>
+            <AlertDialogDescription>
+              O bot volta a atender. A próxima mensagem do cliente abre outro atendimento e recebe o
+              menu do início.
+              {temProxima ? " Em seguida abrimos quem aguarda há mais tempo." : ""}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <div className="space-y-3 py-1">
+            <label className="flex cursor-pointer items-start gap-2 text-sm text-ink-900">
+              <Checkbox
+                className="mt-0.5"
+                checked={enviarMensagem}
+                onCheckedChange={(v) => setEnviarMensagem(v === true)}
+                disabled={finalizarConversa.isPending}
+              />
+              <span>Enviar mensagem de encerramento ao cliente</span>
+            </label>
+            {enviarMensagem ? (
+              <div className="rounded-md border border-base-200 bg-base-50 px-3 py-2">
+                <p className="text-[10px] font-medium uppercase tracking-wide text-ink-500">
+                  Prévia
+                </p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-ink-900">{textoPrevia}</p>
+              </div>
+            ) : (
+              <p className="text-xs text-ink-500">Nenhuma mensagem será enviada ao cliente.</p>
+            )}
+          </div>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={finalizarConversa.isPending}>Cancelar</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={finalizarConversa.isPending}
+              onClick={(e) => {
+                e.preventDefault();
+                finalizarConversa.mutate();
+              }}
+            >
+              {finalizarConversa.isPending ? "Finalizando…" : "Finalizar"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

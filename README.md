@@ -165,6 +165,10 @@ Na conversa aberta, gestor e plataforma veem **Excluir conversa** no menu de aç
 
 Em **Usuários da empresa** (`/equipe`), o admin da plataforma (com empresa escolhida) tem a aba **Visão por papel** e define quais telas gestor, supervisor e funcionário veem — só dá para tirar do padrão. Gestor e supervisor não veem essa aba. O menu e o endereço direto respeitam a lista `minhas`; se o gateway responder 403 `tela_oculta`, aparece a mesma mensagem. Usuários é bloqueado no próprio painel. Contrato: `gateway/docs/ESPEC_VIS1.md` (gateway `1db5fb7`).
 
+## Finalizar conversa (FIN1)
+
+Na conversa, qualquer papel da empresa vê **Finalizar conversa**. A confirmação permite enviar (ou não) a mensagem de encerramento — a mesma do menu fixo "Finalizar", com o primeiro nome do cliente. Depois o bot volta a atender. Contrato: `gateway/docs/ESPEC_FIN1.md`.
+
 ## Usuário sem e-mail
 
 Em **Novo usuário**, dá para criar com nome, nome de usuário e senha (sem e-mail). O login é `usuario@empresa` (ex.: `celina@bykoji`); após criar, a tela destaca esse login com botão de copiar. Sem o `@empresa` o acesso falha e a entrada mostra a dica. Quem não tem e-mail não recebe link de recuperação — o gestor troca a senha na tela.

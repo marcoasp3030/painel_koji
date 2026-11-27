@@ -674,11 +674,12 @@ const REGRAS: Regra[] = [
     corpo: soChaves(op === "confirmar" ? ["grupos"] : ["chaves"], "Campos de sugestão inválidos."),
   })),
   { metodo: "GET", caminho: ["conversas", "*", "atendimentos"], papeis: FUNC },
+  // FIN1: qualquer papel da empresa finaliza; enviar_mensagem opcional (padrão no gateway).
   {
     metodo: "POST",
     caminho: ["conversas", "*", "encerrar"],
-    papeis: SUP,
-    corpo: soChaves(["motivo"], "Campos inválidos."),
+    papeis: FUNC,
+    corpo: soChaves(["motivo", "enviar_mensagem"], "Campos inválidos."),
   },
   { metodo: "POST", caminho: ["conversas", "*", "reabrir"], papeis: SUP, corpo: semCorpo },
   // Pedidos PED1-a: leitura e mudança de status para admin e atendente.

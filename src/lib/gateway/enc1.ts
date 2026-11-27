@@ -27,11 +27,18 @@ export const enc1Schema = z
     conversa: z.string().min(3).max(300),
     acao: z.enum(["listar", "encerrar", "reabrir"]),
     cursor: z.number().int().positive().optional(),
+    /** FIN1: enviar a mensagem de encerramento ao cliente (padrão true no gateway). */
+    enviar_mensagem: z.boolean().optional(),
   })
   .strict();
 export type PedidoEnc1 = z.input<typeof enc1Schema>;
 export type RespostaEnc1 =
-  | { ok: true; dados: PaginaAtendimentos | { atendimento: AtendimentoConversa } }
+  | {
+      ok: true;
+      dados:
+        | PaginaAtendimentos
+        | { atendimento: AtendimentoConversa; mensagem?: string | null };
+    }
   | { ok: false; mensagem: string; status: number };
 export const ROTULO_ATENDIMENTO = {
   aberto: "Aberto",

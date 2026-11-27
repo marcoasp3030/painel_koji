@@ -243,21 +243,32 @@ test("CAT3 categorias ordem, erro no campo, sugestões com cursor e grupos expl�
 });
 test("ENC1 admin/membro: listar paginado, encerrar e reabrir; actor real", async () => {
   for (const papel of ["gestor", "supervisor", "funcionario"] as const) {
-    const acoes = papel === "funcionario" ? (["listar"] as const) : (["listar", "encerrar", "reabrir"] as const);
+    // FIN1: encerrar vale para funcionário; reabrir continua supervisor+.
+    const acoes =
+      papel === "funcionario"
+        ? (["listar", "encerrar"] as const)
+        : (["listar", "encerrar", "reabrir"] as const);
     for (const acao of acoes) {
       const c = await montar(papel, (u) =>
         u.pathname.endsWith("/canal")
           ? Response.json({ agente_id: null })
           : Response.json({ itens: [], proximo_cursor: null }),
       );
-      const r = await executarEnc1(c.s, { acao, conversa: "teste:canal:cliente", cursor: 2 });
+      const r = await executarEnc1(c.s, {
+        acao,
+        conversa: "teste:canal:cliente",
+        cursor: 2,
+        ...(acao === "encerrar" ? { enviar_mensagem: false } : {}),
+      });
       expect(r.ok).toBe(true);
       const ultima = c.chamadas.at(-1)!;
       expect(ultima.url.pathname).toEndWith(acao === "listar" ? "/atendimentos" : `/${acao}`);
       expect(ultima.headers.get("X-Actor")).toBe("sessao@teste.local");
       expect(ultima.headers.get("X-Role")).toBe(papel);
       if (acao === "listar") expect(ultima.url.searchParams.get("cursor")).toBe("2");
-      else expect(ultima.corpo).toEqual(acao === "encerrar" ? { motivo: "manual" } : null);
+      else if (acao === "encerrar")
+        expect(ultima.corpo).toEqual({ motivo: "manual", enviar_mensagem: false });
+      else expect(ultima.corpo).toEqual(null);
     }
   }
 });
@@ -290,7 +301,10 @@ test("ENC1 tenant alheio, actor forjado, conversa oculta e conflito 409", async 
     expect(r.status).toBe(409);
     expect(r.mensagem).toContain("último atendimento");
   }
-  const encerrar = await executarEnc1(conflito.s, {
+  const fin = await montar("plataforma", () =>
+    Response.json({ detail: "SEM_ATENDIMENTO_ABERTO" }, { status: 409 }),
+  );
+  const encerrar = await executarEnc1(fin.s, {
     empresa: "teste",
     acao: "encerrar",
     conversa: "teste:canal:cliente",
@@ -298,7 +312,7 @@ test("ENC1 tenant alheio, actor forjado, conversa oculta e conflito 409", async 
   expect(encerrar.ok).toBe(false);
   if (!encerrar.ok) {
     expect(encerrar.status).toBe(409);
-    expect(encerrar.mensagem).toContain("Não há atendimento aberto");
+    expect(encerrar.mensagem).toBe("Esta conversa já está finalizada");
   }
   expect(motivoAtendimento("pedido_concluido")).toBe("Pedido concluído e o cliente agradeceu");
   expect(motivoAtendimento("retorno_apos_encerramento")).toBe("Retorno após encerramento");

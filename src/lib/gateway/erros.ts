@@ -113,6 +113,10 @@ export function interpretarErro(
     const loc = (detail[0] as { loc?: unknown } | undefined)?.loc;
     const campo = Array.isArray(loc) ? loc[loc.length - 1] : null;
     if (typeof campo === "string") detalhes["campo"] = campo;
+  } else if (typeof detail === "string") {
+    // FastAPI HTTPException("SEM_ATENDIMENTO_ABERTO") etc.
+    detalhes["detail"] = detail;
+    if (/^[A-Z][A-Z0-9_]*$/.test(detail)) detalhes["motivo"] = detail;
   } else if (detail && typeof detail === "object") {
     // ROT1 e outros: HTTPException(400, {campo, motivo}).
     const d = detail as Record<string, unknown>;
@@ -177,6 +181,21 @@ export function mensagemParaUsuario(erro: GatewayErro): string {
     return "Esta conversa está com outra pessoa. Transfira para você antes de responder.";
   if (erro.status === 409 && erro.detalhes["campo"] === "encerrada")
     return "Esta conversa está encerrada.";
+  // FIN1: finalizar conversa.
+  if (
+    erro.status === 409 &&
+    (erro.detalhes["motivo"] === "SEM_ATENDIMENTO_ABERTO" ||
+      erro.detalhes["detail"] === "SEM_ATENDIMENTO_ABERTO")
+  )
+    return "Esta conversa já está finalizada";
+  if (
+    erro.status === 409 &&
+    (erro.detalhes["motivo"] === "CHANNEL_UNAVAILABLE" ||
+      erro.detalhes["detail"] === "CHANNEL_UNAVAILABLE")
+  )
+    return "Canal indisponível";
+  if (erro.status === 502)
+    return "A mensagem não saiu; a conversa não foi finalizada. Tente de novo ou finalize sem mensagem.";
   if (erro.status === 409 && erro.detalhes["campo"] === "nome")
     return "Já existe uma etiqueta com este nome.";
   if (erro.status === 409 && erro.detalhes["campo"] === "limite")

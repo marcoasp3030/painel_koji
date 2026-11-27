@@ -1,3 +1,19 @@
+## [2026-11-27 13:51] — FIN1: Finalizar conversa com mensagem
+- **Autor:** Auto
+- **Objetivo:** Botão Finalizar para todos os papéis, com prévia e enviar_mensagem (ESPEC_FIN1 §4).
+- **Arquivos alterados:**
+ - `modulo.server.ts` / `enc1.ts` / `enc1.server.ts` — FUNC + `enviar_mensagem`; erros FIN1
+ - `erros.ts` — detail string; SEM_ATENDIMENTO_ABERTO / CHANNEL_UNAVAILABLE / 502
+ - `roteiro.ts` + `fin1.test.ts` — prévia do texto
+ - `Conversas.tsx` — diálogo Finalizar; `AtendimentosConversa` — só reabrir
+ - `cat3-enc1.test.ts`, `instrucoes.md`, `README.md`
+- **Resumo das mudanças:** Confirmação com caixa e prévia; funcionário finaliza; reabrir segue supervisor+.
+- **Decisões e justificativas:** Gateway intacto; prévia via roteiro só supervisor+ (GET roteiro); senão padrão.
+- **Comandos executados:** `bun test fin1 + cat3-enc1 + roteiro` → 18 OK
+- **Erros e resoluções:** —
+- **Pendências / TODO:** publicar
+- **Próximos passos:** smoke finalizar com/sem mensagem
+
 ## [2026-11-26 19:09] — Clareza do login sem e-mail
 - **Autor:** Auto
 - **Objetivo:** Destacar Login usuario@empresa após criar; dica na entrada se digitar só o nome.

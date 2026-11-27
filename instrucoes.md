@@ -1,3 +1,10 @@
+## FIN1: Finalizar conversa com mensagem (27/11/2026)
+
+- Botão **Finalizar conversa** (ou **Finalizar e próxima**) no cabeçalho, para todos os papéis da empresa.
+- Confirmação: caixa "Enviar mensagem de encerramento ao cliente" (marcada) + prévia (opção `encerrar` do roteiro do agente, ou padrão com primeiro nome).
+- `POST …/conversas/{c}/encerrar` com `{motivo:"manual", enviar_mensagem}`; erros 409/502 com frases da ESPEC.
+- Reabrir atendimento continua supervisor+. Gateway intacto. Contrato: `gateway/docs/ESPEC_FIN1.md` §4.
+
 ## Usuário sem e-mail + layout /equipe (26/11/2026)
 
 - **Layout:** em `/equipe`, lista e "Novo usuário" voltaram ao layout cheio; a plataforma vê **Visão por papel** numa aba separada (o wrap `overflow-y-auto` do VIS1 escondia a barra).

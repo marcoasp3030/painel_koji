@@ -122,6 +122,49 @@ export function normalizarRoteiro(bruto: unknown): Roteiro | null {
   };
 }
 
+/**
+ * FIN1: modelo do gateway sem opção "encerrar" no menu.
+ * `[[{primeiro_nome}, ]]` some se não houver nome.
+ */
+export const ENCERRAMENTO_PADRAO =
+  "[[{primeiro_nome}, ]]muito obrigado pelo contato! 😊\n\nQuando quiser, é só mandar uma mensagem.";
+
+/** Primeira opção com acao "encerrar" e texto; senão o padrão. */
+export function modeloEncerramento(roteiro: Roteiro | null | undefined): string {
+  if (roteiro) {
+    for (const menu of Object.values(roteiro.menus)) {
+      for (const o of menu.opcoes) {
+        if (o.acao === "encerrar" && (o.texto ?? "").trim()) return o.texto!.trim();
+      }
+    }
+  }
+  return ENCERRAMENTO_PADRAO;
+}
+
+/** Mesma regra do gateway (`renderizar` em expediente): [[opcional]] e {variavel}. */
+export function renderizarEncerramento(modelo: string, primeiroNome: string | null | undefined): string {
+  const valores: Record<string, string> = {
+    primeiro_nome: (primeiroNome ?? "").trim(),
+  };
+  const comOpcionais = modelo.replace(/\[\[([\s\S]*?)\]\]/g, (_m, trecho: string) => {
+    const chaves = [...trecho.matchAll(/\{(\w+)\}/g)].map((x) => x[1]!);
+    return chaves.every((c) => (valores[c] ?? "").trim()) ? trecho : "";
+  });
+  return comOpcionais
+    .replace(/\{(\w+)\}/g, (_m, chave: string) =>
+      Object.prototype.hasOwnProperty.call(valores, chave) ? valores[chave]! : `{${chave}}`,
+    )
+    .trim();
+}
+
+/** Prévia exibida no diálogo "Finalizar conversa". */
+export function previaEncerramento(
+  roteiro: Roteiro | null | undefined,
+  primeiroNome: string | null | undefined,
+): string {
+  return renderizarEncerramento(modeloEncerramento(roteiro), primeiroNome);
+}
+
 /** Mensagem amigável do 400 do gateway ({campo, motivo}). */
 export function mensagemErroRoteiro(detalhes: Record<string, unknown> | undefined): string | null {
   if (!detalhes) return null;
