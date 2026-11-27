@@ -157,6 +157,8 @@ export const atenderConversa = createServerFn({ method: "POST" })
         acao: z.enum(["assumir", "devolver", "mensagens"]),
         minutos: z.number().int().min(1).max(1440).optional(),
         texto: z.string().trim().min(1).max(20000).optional(),
+        /** Nome de quem atende; o gateway troca {atendente} no texto (até 80). */
+        atendente: z.string().trim().min(1).max(80).optional(),
         transferir: z.boolean().optional(),
       })
       .superRefine((d, c) => {
@@ -177,7 +179,10 @@ export const atenderConversa = createServerFn({ method: "POST" })
           {
             corpo:
               data.acao === "mensagens"
-                ? { texto: data.texto }
+                ? {
+                    texto: data.texto,
+                    ...(data.atendente ? { atendente: data.atendente } : {}),
+                  }
                 : data.acao === "assumir"
                   ? {
                       minutos: data.minutos ?? 60,

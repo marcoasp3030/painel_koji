@@ -1,3 +1,18 @@
+## [2026-11-27 15:35] — ATD-VAR: enviar atendente nas mensagens
+- **Autor:** Auto
+- **Objetivo:** POST mensagens com campo `atendente` (nome completo) para o gateway trocar `{atendente}`.
+- **Arquivos alterados:**
+ - `modulo.server.ts` + `modulo.test.ts` — corpo texto/atendente
+ - `gateway-conversas.functions.ts` — passa `atendente` no POST
+ - `Conversas.tsx` — `nomeAtendente` no envio
+ - `instrucoes.md`
+- **Resumo das mudanças:** Mesmo valor das respostas rápidas; gateway 6d9aeab intacto.
+- **Decisões e justificativas:** Sem nome, omite o campo (gateway cai no login).
+- **Comandos executados:** bun test modulo (ATD-VAR) + publicar
+- **Erros e resoluções:** —
+- **Pendências / TODO:** —
+- **Próximos passos:** smoke "Eu sou {atendente}" digitado à mão
+
 ## [2026-11-27 14:09] — TRANSF1: lista de unidades com empresa nula
 - **Autor:** Auto
 - **Objetivo:** Janela Transferir unidade listar unidades para funcionário/supervisor/gestor.

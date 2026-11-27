@@ -1736,7 +1736,15 @@ function Atendimento({
           conversa: conversa.conversation_id,
           acao,
           minutos,
-          ...(acao === "mensagens" ? { texto } : {}),
+          ...(acao === "mensagens"
+            ? {
+                texto,
+                // Gateway troca {atendente} restante; sem o campo usaria só o login.
+                ...(atendenteLogado
+                  ? { atendente: atendenteLogado.slice(0, 80) }
+                  : {}),
+              }
+            : {}),
           ...(acao === "assumir" && deOutraPessoa ? { transferir: true } : {}),
         },
       }),

@@ -1,3 +1,9 @@
+## ATD-VAR: nome do atendente na mensagem (27/11/2026)
+
+- `POST …/conversas/{c}/mensagens` com `atendente` opcional (até 80): o gateway troca `{atendente}` que restar no texto.
+- Painel envia `nomeAtendente({ fullName, email })` — o mesmo das respostas rápidas. Sem o campo, o gateway usa o login.
+- Gateway `6d9aeab` intacto.
+
 ## TRANSF1: transferir conversa para outra unidade (27/11/2026)
 
 - Botão **Transferir unidade** no cabeçalho da conversa (todos os papéis), perto de Finalizar. Distinto de **Transferir** (colega, supervisor+).

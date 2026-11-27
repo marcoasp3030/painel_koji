@@ -272,7 +272,13 @@ const REGRAS: Regra[] = [
   // Conversas e atendimento humano.
   { metodo: "GET", caminho: ["conversas"], papeis: FUNC },
   { metodo: "GET", caminho: ["conversas", "*", "mensagens"], papeis: FUNC },
-  { metodo: "POST", caminho: ["conversas", "*", "mensagens"], papeis: FUNC },
+  // ATD-VAR: texto + atendente opcional (substitui {atendente} no gateway).
+  {
+    metodo: "POST",
+    caminho: ["conversas", "*", "mensagens"],
+    papeis: FUNC,
+    corpo: soChaves(["texto", "atendente"], "Campos da mensagem inválidos."),
+  },
   { metodo: "POST", caminho: ["conversas", "*", "assumir"], papeis: FUNC },
   { metodo: "POST", caminho: ["conversas", "*", "devolver"], papeis: SUP },
   {

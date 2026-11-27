@@ -1085,6 +1085,19 @@ describe("rotas do atendimento alcançam quem atende", () => {
       motivo: "errado",
     });
   });
+  test("ATD-VAR: mensagem aceita atendente opcional", () => {
+    autorizar("funcionario", "POST", ["conversas", "c", "mensagens"], {
+      texto: "Eu sou {atendente}",
+      atendente: "Celina Silva",
+    });
+    autorizar("funcionario", "POST", ["conversas", "c", "mensagens"], { texto: "Oi" });
+    expect(() =>
+      autorizar("funcionario", "POST", ["conversas", "c", "mensagens"], {
+        texto: "x",
+        extra: 1,
+      }),
+    ).toThrow(AcessoNegado);
+  });
   test("campo a mais no corpo é recusado", () => {
     expect(() =>
       autorizar("funcionario", "POST", ["respostas-rapidas"], { atalho: "a", dono: "outra" }),
