@@ -38,6 +38,7 @@ export const TELA_DO_CAMINHO: Record<string, TelaModulo> = {
   "/ia/configuracoes/aparencia": "cardapio",
   "/ia/pedidos": "pedidos",
   "/ia/configuracoes/avisos": "avisos_de_pedido",
+  "/ia/configuracoes/google-maps": "pedidos",
 };
 
 export function rotuloModulo(id: string) {

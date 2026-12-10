@@ -1,14 +1,15 @@
 /** Taxa de entrega da unidade: regras do editor do painel. O cálculo de verdade é do gateway. */
-export type ModoTaxa = "fixa" | "bairro" | "cep";
+export type ModoTaxa = "fixa" | "bairro" | "cep" | "distancia";
 
 export type LinhaServidor = {
   id?: number;
-  tipo: "bairro" | "cep";
+  tipo: "bairro" | "cep" | "km";
   bairro?: string | null;
   apelidos?: string[];
   atendido?: boolean;
   cep_inicio?: string | null;
   cep_fim?: string | null;
+  km_ate?: number | null;
   taxa: number | null;
   ativo: boolean;
 };
@@ -17,6 +18,16 @@ export type VisaoTaxas = {
   taxa_fixa: number | null;
   frete_gratis_acima: number | null;
   itens: LinhaServidor[];
+  /** FRETE-KM: chave do Google da empresa e o ponto de partida da unidade no mapa. */
+  distancia?: {
+    google: { configurada: boolean; final: string | null; ok: boolean };
+    local: {
+      latitude: number;
+      longitude: number;
+      endereco: string | null;
+      localizada_em: string | null;
+    } | null;
+  };
 };
 
 export type Bairro = {
@@ -28,6 +39,8 @@ export type Bairro = {
   ativo: boolean;
 };
 export type Faixa = { chave: number; inicio: string; fim: string; taxa: string; ativo: boolean };
+/** "Até `ate` km, taxa `taxa`." Acima da maior faixa ativa, a unidade não entrega. */
+export type FaixaKm = { chave: number; ate: string; taxa: string; ativo: boolean };
 
 export type EditorTaxas = {
   modo: ModoTaxa;
@@ -35,6 +48,7 @@ export type EditorTaxas = {
   freteGratis: string;
   bairros: Bairro[];
   faixas: Faixa[];
+  kms: FaixaKm[];
 };
 
 let proxima = 1;
@@ -63,6 +77,26 @@ export const faixaNova = (): Faixa => ({
   ativo: true,
 });
 
+export const faixaKmNova = (ate = ""): FaixaKm => ({ chave: chave(), ate, taxa: "", ativo: true });
+
+/** "2,5", "10" e "" (vazio). null quando não é um número aceito (até 1 casa). */
+export function lerKm(t: string): number | "" | null {
+  const v = t.trim().replace(",", ".");
+  if (!v) return "";
+  if (!/^\d+(\.\d)?$/.test(v)) return null;
+  return Number(v);
+}
+
+const textoKm = (v: number | null | undefined) =>
+  v === null || v === undefined ? "" : String(v).replace(".", ",");
+
+/** Faixas ativas e válidas, da menor para a maior distância. */
+export function faixasKmOrdenadas(e: Pick<EditorTaxas, "kms">) {
+  return e.kms
+    .filter((k) => k.ativo && typeof lerKm(k.ate) === "number")
+    .sort((a, b) => (lerKm(a.ate) as number) - (lerKm(b.ate) as number));
+}
+
 export function doServidor(v: VisaoTaxas): EditorTaxas {
   return {
     modo: v.modo ?? "fixa",
@@ -87,6 +121,10 @@ export function doServidor(v: VisaoTaxas): EditorTaxas {
         taxa: texto(i.taxa),
         ativo: i.ativo,
       })),
+    kms: v.itens
+      .filter((i) => i.tipo === "km")
+      .map((i) => ({ chave: chave(), ate: textoKm(i.km_ate), taxa: texto(i.taxa), ativo: i.ativo }))
+      .sort((a, b) => (lerKm(a.ate) || 0) - (lerKm(b.ate) || 0)),
   };
 }
 
@@ -126,6 +164,19 @@ export function problemaNasTaxas(e: EditorTaxas) {
     if (v === "" || v === null) return `Faixa ${f.inicio}: informe a taxa.`;
     if (v > 999.99) return `Faixa ${f.inicio}: a taxa vai até R$ 999,99.`;
   }
+  const vistos = new Set<number>();
+  for (const k of e.kms) {
+    const km = lerKm(k.ate);
+    if (km === "" || km === null || km <= 0 || km > 100)
+      return "Distância: use de 0,1 a 100 km (uma casa decimal).";
+    const v = lerValor(k.taxa);
+    if (v === "" || v === null) return `Até ${k.ate} km: informe a taxa.`;
+    if (v > 999.99) return `Até ${k.ate} km: a taxa vai até R$ 999,99.`;
+    if (k.ativo && vistos.has(km)) return `Há duas faixas ativas de até ${k.ate} km.`;
+    if (k.ativo) vistos.add(km);
+  }
+  if (e.modo === "distancia" && !e.kms.some((k) => k.ativo))
+    return "Inclua ao menos uma faixa de distância ativa, ou use valor fixo.";
   if (e.modo === "bairro" && !e.bairros.some((b) => b.ativo))
     return "Inclua ao menos um bairro ativo, ou use valor fixo.";
   if (e.modo === "cep" && !e.faixas.some((f) => f.ativo))
@@ -149,6 +200,12 @@ export function linhasParaEnvio(e: EditorTaxas) {
       cep_fim: f.fim.replace(/\D/g, ""),
       taxa: lerValor(f.taxa) as number,
       ativo: f.ativo,
+    })),
+    ...e.kms.map((k) => ({
+      tipo: "km" as const,
+      km_ate: lerKm(k.ate) as number,
+      taxa: lerValor(k.taxa) as number,
+      ativo: k.ativo,
     })),
   ];
 }

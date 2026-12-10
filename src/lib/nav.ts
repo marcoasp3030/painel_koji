@@ -28,6 +28,7 @@ export type IconeMenu =
   | "avisos"
   | "historico"
   | "comportamento"
+  | "mapa"
   | "formulario"
   | "aparencia";
 
@@ -133,6 +134,14 @@ const AGENTES_PLATAFORMA: ItemMenu[] = [
     grupo: "Loja",
     icone: "ifood",
     papeis: ["plataforma"],
+  },
+  {
+    to: "/ia/configuracoes/google-maps",
+    label: "Google Maps (frete)",
+    grupo: "Loja",
+    icone: "mapa",
+    papeis: ["plataforma"],
+    tela: "pedidos",
   },
   {
     to: "/ia/ifood-financeiro",
@@ -342,6 +351,15 @@ const AGENTES_EMPRESA: ItemMenu[] = [
     icone: "ifood",
     papeis: ["gestor"],
     visao: "ifood",
+  },
+  {
+    to: "/ia/configuracoes/google-maps",
+    label: "Google Maps (frete)",
+    grupo: "Loja",
+    icone: "mapa",
+    papeis: ["gestor", "supervisor"],
+    tela: "pedidos",
+    visao: "unidades",
   },
   {
     to: "/ia/configuracoes/99food",

@@ -249,6 +249,17 @@ const REGRAS: Regra[] = [
     papeis: GEST,
     corpo: soChaves(["itens"], "A lista de taxas é inválida."),
   },
+  // FRETE-KM: chave do Google Maps da empresa (a chave nunca volta) e local da unidade no mapa.
+  { metodo: "POST", caminho: ["unidades", "*", "localizar"], papeis: GEST, corpo: semCorpo },
+  { metodo: "GET", caminho: ["google-maps"], papeis: SUP },
+  {
+    metodo: "PUT",
+    caminho: ["google-maps"],
+    papeis: GEST,
+    corpo: soChaves(["chave"], "Envie só a chave."),
+  },
+  { metodo: "POST", caminho: ["google-maps", "testar"], papeis: GEST, corpo: semCorpo },
+  { metodo: "DELETE", caminho: ["google-maps"], papeis: GEST, corpo: semCorpo },
   { metodo: "GET", caminho: ["unidades", "*", "pagamentos"], papeis: FUNC },
   {
     metodo: "PUT",

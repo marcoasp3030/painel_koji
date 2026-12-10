@@ -76,10 +76,7 @@ import {
   nomeAtendente,
   unidadesParaTransferir,
 } from "@/lib/gateway/transf1";
-import {
-  classesSeloAlerta,
-  urgenciaAlerta,
-} from "@/lib/atendimento-alerta";
+import { classesSeloAlerta, urgenciaAlerta } from "@/lib/atendimento-alerta";
 import {
   canalDaConversa,
   desdeDoCursor,
@@ -146,10 +143,7 @@ import {
 } from "lucide-react";
 import type { CanalGateway } from "@/lib/gateway/tipos";
 import { ORIGEM_MENSAGEM } from "@/lib/gateway/vocabulario";
-import {
-  mensagemTemImagemBoasVindas,
-  ROTULO_IMAGEM_BOAS_VINDAS,
-} from "@/lib/imagem-boas-vindas";
+import { mensagemTemImagemBoasVindas, ROTULO_IMAGEM_BOAS_VINDAS } from "@/lib/imagem-boas-vindas";
 import { marcaStatusProvedor } from "@/lib/meta";
 
 const TOM_ESTADO: Record<EstadoConversa, string> = {
@@ -171,17 +165,34 @@ const BARRA_URGENCIA: Record<UrgenciaEspera, string> = {
   critica: "shadow-[inset_3px_0_0_0_var(--destructive)]",
 };
 
-const ABAS: { valor: "" | "minhas" | EstadoConversa; rotulo: string; ajuda: string }[] = [
-  { valor: "", rotulo: "Todas", ajuda: "Quem aguarda atendente aparece no topo" },
-  { valor: "minhas", rotulo: "Minhas", ajuda: "Conversas com você agora" },
+/** O dia da atendente: pegar quem espera, seguir com as suas e, quando preciso, ver todas. */
+type Visao = "aguardando" | "minhas" | "todas";
+const VISOES: { id: Visao; rotulo: string; ajuda: string; vazia: string }[] = [
   {
-    valor: "aguardando_atendente",
-    rotulo: "Aguardando humano",
-    ajuda: "Clientes aguardando a equipe: a mais antiga primeiro",
+    id: "aguardando",
+    rotulo: "Aguardando",
+    ajuda: "Clientes esperando alguém da equipe. A mais antiga primeiro.",
+    vazia: "Ninguém aguardando atendimento agora.",
   },
-  { valor: "atendente", rotulo: "Atendente", ajuda: "Conversas com uma pessoa da equipe" },
-  { valor: "bot", rotulo: "Bot", ajuda: "Conversas com o agente" },
-  { valor: "encerrada", rotulo: "Encerradas", ajuda: "Conversas encerradas" },
+  {
+    id: "minhas",
+    rotulo: "Minhas",
+    ajuda: "Conversas que estão com você agora.",
+    vazia: "Nenhuma conversa com você. Pegue a próxima em Aguardando.",
+  },
+  {
+    id: "todas",
+    rotulo: "Todas",
+    ajuda: "Todas as conversas. A mensagem mais nova sobe a conversa.",
+    vazia: "Nenhuma conversa com os filtros escolhidos.",
+  },
+];
+/** Dentro de "Todas": com quem a conversa está. */
+const SITUACOES: { valor: "" | EstadoConversa; rotulo: string; ajuda: string }[] = [
+  { valor: "", rotulo: "Qualquer situação", ajuda: "Todas as conversas" },
+  { valor: "bot", rotulo: "Com o agente", ajuda: "O agente virtual está respondendo" },
+  { valor: "atendente", rotulo: "Com a equipe", ajuda: "Uma pessoa da equipe está atendendo" },
+  { valor: "encerrada", rotulo: "Encerradas", ajuda: "Conversas já encerradas" },
 ];
 
 const PAUSAS = [
@@ -335,8 +346,8 @@ export function Conversas({
   const [minhas, setMinhas] = useState(false);
   const [etiqueta, setEtiqueta] = useState("");
   const [estado, setEstado] = useState<"" | EstadoConversa>(() =>
-    abrirFila ? "aguardando_atendente" : "",
-  ),
+      abrirFila ? "aguardando_atendente" : "",
+    ),
     [ordem, setOrdem] = useState<"recentes" | "id">("recentes"),
     [busca, setBusca] = useState(() =>
       !abertura?.conversa && abertura?.telefone ? abertura.telefone.replace(/\D/g, "") : "",
@@ -571,9 +582,7 @@ export function Conversas({
         ].map((c) => [c.conversation_id, c]),
       ).values(),
     ],
-    soAguardando
-      ? { porEspera: true, porRecencia: false }
-      : { porRecencia: ordem === "recentes" },
+    soAguardando ? { porEspera: true, porRecencia: false } : { porRecencia: ordem === "recentes" },
   );
   // A conversa aberta tem leitura própria: pode sair da aba (assumida, transferida) e seguir aberta.
   const abertaId = selecionada?.conversation_id;
@@ -606,6 +615,63 @@ export function Conversas({
     Number(Boolean(desde)) +
     Number(Boolean(etiqueta)) +
     Number(ordem !== "recentes");
+  const visao: Visao = soAguardando ? "aguardando" : minhas ? "minhas" : "todas";
+  const visaoAtual = VISOES.find((v) => v.id === visao) ?? VISOES[2]!;
+  function irPara(v: Visao) {
+    setMinhas(v === "minhas");
+    setEstado(v === "aguardando" ? "aguardando_atendente" : "");
+  }
+  function limparFiltros() {
+    setAgente("");
+    setCanal("");
+    setDesde("");
+    setOrdem("recentes");
+    setEtiqueta("");
+  }
+  const chipsFiltros: { chave: string; rotulo: string; limpar: () => void }[] = [
+    ...(agente
+      ? [
+          {
+            chave: "agente",
+            rotulo: `Agente: ${agentes.data?.itens.find((a) => a.id === agente)?.nome ?? agente}`,
+            limpar: () => {
+              setAgente("");
+              setCanal("");
+            },
+          },
+        ]
+      : []),
+    ...(canal
+      ? [
+          {
+            chave: "canal",
+            rotulo: `Canal: ${porCanal.get(canal)?.nome ?? canal}`,
+            limpar: () => setCanal(""),
+          },
+        ]
+      : []),
+    ...(etiqueta
+      ? [
+          {
+            chave: "etiqueta",
+            rotulo: `Etiqueta: ${todasEtiquetas.find((e) => String(e.id) === etiqueta)?.nome ?? etiqueta}`,
+            limpar: () => setEtiqueta(""),
+          },
+        ]
+      : []),
+    ...(desde
+      ? [
+          {
+            chave: "desde",
+            rotulo: `Desde ${new Date(desde).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}`,
+            limpar: () => setDesde(""),
+          },
+        ]
+      : []),
+    ...(ordem !== "recentes"
+      ? [{ chave: "ordem", rotulo: "Ordem de cadastro", limpar: () => setOrdem("recentes") }]
+      : []),
+  ];
 
   const painelLista = useRef<HTMLDivElement>(null);
   const campoBusca = useRef<HTMLInputElement>(null);
@@ -775,18 +841,7 @@ export function Conversas({
                 />
               </label>
               {filtrosAtivos ? (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 w-full"
-                  onClick={() => {
-                    setAgente("");
-                    setCanal("");
-                    setDesde("");
-                    setOrdem("recentes");
-                    setEtiqueta("");
-                  }}
-                >
+                <Button variant="ghost" size="sm" className="h-8 w-full" onClick={limparFiltros}>
                   Limpar filtros
                 </Button>
               ) : null}
@@ -795,49 +850,110 @@ export function Conversas({
         </div>
         <div
           role="tablist"
-          aria-label="Estado da conversa"
-          className="flex shrink-0 gap-0.5 overflow-x-auto border-b border-base-200 px-2 [scrollbar-width:none]"
+          aria-label="O que ver"
+          className="grid shrink-0 grid-cols-[1.4fr_1fr_1fr] gap-1.5 px-3 pb-2"
         >
-          {ABAS.map((aba) => {
-            const ativa = aba.valor === "minhas" ? minhas : !minhas && estado === aba.valor;
-            const emEspera = aba.valor === "aguardando_atendente" ? filaEspera.length : 0;
-            const comigoTotal = aba.valor === "minhas" ? (comigo.data?.itens.length ?? 0) : 0;
-            const urgenciaFila =
-              emEspera && maisAntiga ? urgenciaAlerta(maisAntiga, agora) : null;
+          {VISOES.map((v) => {
+            const ativa = v.id === visao;
+            const total =
+              v.id === "aguardando"
+                ? filaEspera.length
+                : v.id === "minhas"
+                  ? (comigo.data?.itens.length ?? 0)
+                  : 0;
+            const mais = v.id === "minhas" && comigo.data?.proximo_cursor ? "+" : "";
+            const urgencia =
+              v.id === "aguardando" && total && maisAntiga
+                ? urgenciaAlerta(maisAntiga, agora)
+                : null;
             return (
               <button
-                key={aba.valor}
+                key={v.id}
                 type="button"
                 role="tab"
                 aria-selected={ativa}
-                title={aba.ajuda}
-                className={`flex shrink-0 items-center gap-1 border-b-2 px-1 pb-1.5 pt-1 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                title={v.ajuda}
+                className={`flex h-10 min-w-0 items-center justify-center gap-1.5 rounded-lg border px-1.5 text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                   ativa
-                    ? "border-purple-700 font-semibold text-purple-800"
-                    : "border-transparent text-ink-500 hover:text-ink-900"
+                    ? "border-purple-700 bg-purple-50 font-semibold text-purple-800"
+                    : "border-base-200 bg-card text-ink-700 hover:bg-base-50 hover:text-ink-900"
                 }`}
-                onClick={() => {
-                  setMinhas(aba.valor === "minhas");
-                  setEstado(aba.valor === "minhas" ? "" : aba.valor);
-                }}
+                onClick={() => irPara(v.id)}
               >
-                {aba.rotulo}
-                {comigoTotal ? (
-                  <span className="rounded-full bg-purple-700 px-1.5 text-[10px] font-semibold tabular-nums text-base-50">
-                    {comigo.data?.proximo_cursor ? `${comigoTotal}+` : comigoTotal}
-                  </span>
-                ) : null}
-                {emEspera && urgenciaFila ? (
+                <span className="truncate">{v.rotulo}</span>
+                {total ? (
                   <span
-                    className={`rounded-full px-1.5 text-[10px] font-semibold tabular-nums ${classesSeloAlerta(urgenciaFila)}`}
+                    className={`rounded-full px-1.5 text-[11px] font-semibold tabular-nums ${
+                      urgencia ? classesSeloAlerta(urgencia) : "bg-purple-700 text-base-50"
+                    }`}
+                    aria-label={`${total}${mais} conversas`}
                   >
-                    {emEspera}
+                    {total}
+                    {mais}
                   </span>
                 ) : null}
               </button>
             );
           })}
         </div>
+        {visao === "todas" ? (
+          <div
+            role="radiogroup"
+            aria-label="Situação da conversa"
+            className="flex shrink-0 flex-wrap gap-1 px-3 pb-2"
+          >
+            {SITUACOES.map((sit) => {
+              const ativa = estado === sit.valor;
+              return (
+                <button
+                  key={sit.valor || "qualquer"}
+                  type="button"
+                  role="radio"
+                  aria-checked={ativa}
+                  title={sit.ajuda}
+                  className={`rounded-full border px-2.5 py-0.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    ativa
+                      ? "border-ink-900 bg-ink-900 text-base-50"
+                      : "border-base-200 text-ink-700 hover:bg-base-50"
+                  }`}
+                  onClick={() => setEstado(sit.valor)}
+                >
+                  {sit.rotulo}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
+        <p className="shrink-0 px-3 pb-1.5 text-[11px] text-ink-500">{visaoAtual.ajuda}</p>
+        {chipsFiltros.length ? (
+          <div
+            className="flex shrink-0 flex-wrap items-center gap-1 px-3 pb-2"
+            aria-label="Filtros ativos"
+          >
+            {chipsFiltros.map((f) => (
+              <button
+                key={f.chave}
+                type="button"
+                className="flex max-w-full items-center gap-1 rounded-full bg-purple-50 py-0.5 pl-2 pr-1 text-xs text-purple-800 hover:bg-purple-100"
+                title={`Tirar o filtro ${f.rotulo}`}
+                onClick={f.limpar}
+              >
+                <span className="truncate">{f.rotulo}</span>
+                <X className="size-3 shrink-0" aria-hidden />
+              </button>
+            ))}
+            {chipsFiltros.length > 1 ? (
+              <button
+                type="button"
+                className="text-xs text-ink-500 underline"
+                onClick={limparFiltros}
+              >
+                Limpar tudo
+              </button>
+            ) : null}
+          </div>
+        ) : null}
+        <div className="shrink-0 border-b border-base-200" />
         {proxima && maisAntiga ? (
           <div className="flex shrink-0 items-center justify-between gap-2 border-b border-gold-300/50 bg-gold-300/15 py-1 pl-3 pr-1.5">
             <p className="min-w-0 truncate text-xs text-gold-700">
@@ -864,8 +980,7 @@ export function Conversas({
               <button
                 className="font-medium underline"
                 onClick={() => {
-                  setMinhas(false);
-                  setEstado("aguardando_atendente");
+                  irPara("aguardando");
                   setAvisoEspera(false);
                 }}
               >
@@ -911,7 +1026,13 @@ export function Conversas({
               <p className="p-4 text-sm text-ink-500">Carregando conversas…</p>
             )
           ) : !itens.length ? (
-            <p className="p-4 text-sm text-ink-500">Nenhuma conversa com os filtros escolhidos.</p>
+            <p className="p-4 text-sm text-ink-500">
+              {filtrosAtivos ||
+              filtroBusca ||
+              estado !== (visao === "aguardando" ? "aguardando_atendente" : "")
+                ? "Nenhuma conversa com os filtros escolhidos."
+                : visaoAtual.vazia}
+            </p>
           ) : null}
           {itens.map((c) => (
             <LinhaConversa
@@ -1194,7 +1315,11 @@ function MarcaStatusProvedor({
           ? "text-purple-200"
           : "text-ink-500";
   return (
-    <span className={`ml-1 inline-block align-middle ${cor}`} title={status ?? undefined} aria-label={status ?? undefined}>
+    <span
+      className={`ml-1 inline-block align-middle ${cor}`}
+      title={status ?? undefined}
+      aria-label={status ?? undefined}
+    >
       {m.texto}
     </span>
   );
@@ -1234,7 +1359,10 @@ export function IconeCanal({ tipo }: { tipo: string }) {
   const comum = { width: 16, height: 16, viewBox: "0 0 16 16", "aria-hidden": true as const };
   if (tipo === "uazapi" || tipo === "meta")
     return (
-      <span className="relative inline-flex shrink-0" title={tipo === "meta" ? "WhatsApp oficial" : "WhatsApp"}>
+      <span
+        className="relative inline-flex shrink-0"
+        title={tipo === "meta" ? "WhatsApp oficial" : "WhatsApp"}
+      >
         <svg {...comum}>
           <path
             fill="currentColor"
@@ -1524,10 +1652,7 @@ function Atendimento({
   );
   const unidadeEscolhida = destinosUnidade.find((u) => u.codigo === unidadeDestino) ?? null;
   const previaAvisoUnidade = unidadeEscolhida
-    ? avisoTransferenciaUnidade(
-        unidadeEscolhida.nome,
-        unidadeEscolhida.link_cardapio ?? null,
-      )
+    ? avisoTransferenciaUnidade(unidadeEscolhida.nome, unidadeEscolhida.link_cardapio ?? null)
     : null;
   const transferirUnidade = useMutation({
     mutationFn: () =>
@@ -1557,10 +1682,7 @@ function Atendimento({
   const roteiroPrevia = useQuery({
     queryKey: ["gateway", "roteiro-fin1", ctx.empresa, conversa.agente_id],
     queryFn: () => lerRot({ data: { empresa: ctx.empresa, agente: conversa.agente_id } }),
-    enabled:
-      dialogoFinalizar &&
-      Boolean(conversa.agente_id) &&
-      peloMenos(ctx.papel, "supervisor"),
+    enabled: dialogoFinalizar && Boolean(conversa.agente_id) && peloMenos(ctx.papel, "supervisor"),
     staleTime: 30_000,
     retry: false,
   });
@@ -1581,7 +1703,9 @@ function Atendimento({
       }
       setDialogoFinalizar(false);
       toast.success(
-        enviarMensagem ? "Conversa finalizada. Mensagem enviada ao cliente." : "Conversa finalizada.",
+        enviarMensagem
+          ? "Conversa finalizada. Mensagem enviada ao cliente."
+          : "Conversa finalizada.",
       );
       void cache.invalidateQueries({ queryKey: ["conversas", ctx.empresa] });
       void mensagens.refetch();
@@ -1740,9 +1864,7 @@ function Atendimento({
             ? {
                 texto,
                 // Gateway troca {atendente} restante; sem o campo usaria só o login.
-                ...(atendenteLogado
-                  ? { atendente: atendenteLogado.slice(0, 80) }
-                  : {}),
+                ...(atendenteLogado ? { atendente: atendenteLogado.slice(0, 80) } : {}),
               }
             : {}),
           ...(acao === "assumir" && deOutraPessoa ? { transferir: true } : {}),
@@ -2025,9 +2147,7 @@ function Atendimento({
                 Devolver
               </Button>
             ) : null}
-            {!encerrada &&
-            conversa.atendimento &&
-            conversa.atendimento.estado !== "encerrado" ? (
+            {!encerrada && conversa.atendimento && conversa.atendimento.estado !== "encerrado" ? (
               <Button
                 variant="outline"
                 size="sm"
@@ -2627,9 +2747,7 @@ function Atendimento({
                 disabled={transferirUnidade.isPending || carregandoUnidades}
                 onChange={(e) => setUnidadeDestino(e.target.value)}
               >
-                <option value="">
-                  {carregandoUnidades ? "Carregando…" : "Escolha a unidade"}
-                </option>
+                <option value="">{carregandoUnidades ? "Carregando…" : "Escolha a unidade"}</option>
                 {destinosUnidade.map((u) => (
                   <option key={u.codigo!} value={u.codigo!}>
                     {u.nome}
@@ -2669,7 +2787,9 @@ function Atendimento({
                 <p className="text-[10px] font-medium uppercase tracking-wide text-ink-500">
                   Aviso ao cliente
                 </p>
-                <p className="mt-1 whitespace-pre-wrap text-sm text-ink-900">{previaAvisoUnidade}</p>
+                <p className="mt-1 whitespace-pre-wrap text-sm text-ink-900">
+                  {previaAvisoUnidade}
+                </p>
               </div>
             ) : null}
             <p className="rounded-md border border-gold-300/60 bg-gold-300/15 px-3 py-2 text-xs text-ink-800">

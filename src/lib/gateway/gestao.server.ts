@@ -70,6 +70,24 @@ export async function executarGestao(
     metodo = "PUT";
     corpo = { itens: d.itens };
   }
+  if (d.acao === "localizar") {
+    partes = ["unidades", d.id, "localizar"];
+    metodo = "POST";
+  }
+  if (d.acao === "google_maps") partes = ["google-maps"];
+  if (d.acao === "salvar_google_maps") {
+    partes = ["google-maps"];
+    metodo = "PUT";
+    corpo = { chave: d.chave };
+  }
+  if (d.acao === "testar_google_maps") {
+    partes = ["google-maps", "testar"];
+    metodo = "POST";
+  }
+  if (d.acao === "remover_google_maps") {
+    partes = ["google-maps"];
+    metodo = "DELETE";
+  }
   if (d.acao === "pagamentos") partes = ["unidades", d.id, "pagamentos"];
   if (d.acao === "salvar_pagamentos") {
     partes = ["unidades", d.id, "pagamentos"];
@@ -288,12 +306,22 @@ const ACOES_404_ESCOPO = new Set([
  * UNI-SUP: 404 de escopo só para supervisor nas gravações de horário/pausa/exceção.
  * Demais papéis e leituras seguem "Não encontrado." via mensagemParaUsuario.
  */
+const ACOES_GOOGLE = new Set([
+  "localizar",
+  "google_maps",
+  "salvar_google_maps",
+  "testar_google_maps",
+  "remover_google_maps",
+]);
+
 export function mensagemGestaoUnidade(
   e: GatewayErro,
   papel: string,
   acao: string,
 ): string {
   const motivo = e.detalhes["motivo"];
+  // FRETE-KM: o gateway já explica em palavras o que o Google respondeu.
+  if (ACOES_GOOGLE.has(acao) && [400, 409, 502].includes(e.status)) return e.message;
   if (e.status === 403 && (motivo === "unidades_invalidas" || motivo === "sem_unidade"))
     return "Seu usuário não tem unidade válida vinculada. Peça ao gestor para ajustar em Usuários.";
   if (

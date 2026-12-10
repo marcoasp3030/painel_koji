@@ -26,6 +26,7 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   Palette,
+  MapPin,
   Settings,
   SlidersHorizontal,
   Store,
@@ -81,6 +82,7 @@ const ICONES: Record<IconeMenu, LucideIcon> = {
   comportamento: SlidersHorizontal,
   formulario: FileKey2,
   aparencia: Palette,
+  mapa: MapPin,
 };
 
 const CHAVE_EMPRESA = "luxbrain:gateway-empresa";

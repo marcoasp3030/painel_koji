@@ -303,7 +303,7 @@ const dadosUnidade = z
     uf: z.enum(UFS).nullable().optional(),
     // Entrega/pagamento: o servidor só encaminha com pedidos em uso.
     taxa_entrega: dinheiro,
-    taxa_modo: z.enum(["fixa", "bairro", "cep"]).nullable().optional(),
+    taxa_modo: z.enum(["fixa", "bairro", "cep", "distancia"]).nullable().optional(),
     frete_gratis_acima: dinheiro,
     pedido_minimo: dinheiro,
     area_entrega: z.string().trim().max(2000).nullable().optional(),
@@ -370,6 +370,21 @@ export const gestaoSchema = z.discriminatedUnion("acao", [
   z.object({ ...alvo, acao: z.literal("reabrir"), id: uid }).strict(),
   z.object({ ...alvo, acao: z.literal("pagamentos"), id: uid }).strict(),
   z.object({ ...alvo, acao: z.literal("taxas"), id: uid }).strict(),
+  // FRETE-KM: chave do Google Maps da empresa e local da unidade no mapa.
+  z.object({ ...alvo, acao: z.literal("localizar"), id: uid }).strict(),
+  z.object({ ...alvo, acao: z.literal("google_maps") }).strict(),
+  z
+    .object({
+      ...alvo,
+      acao: z.literal("salvar_google_maps"),
+      chave: z
+        .string()
+        .trim()
+        .regex(/^AIza[0-9A-Za-z_-]{35}$/, "A chave do Google começa com AIza e tem 39 caracteres."),
+    })
+    .strict(),
+  z.object({ ...alvo, acao: z.literal("testar_google_maps") }).strict(),
+  z.object({ ...alvo, acao: z.literal("remover_google_maps") }).strict(),
   z
     .object({
       ...alvo,
@@ -379,8 +394,9 @@ export const gestaoSchema = z.discriminatedUnion("acao", [
         .array(
           z
             .object({
-              tipo: z.enum(["bairro", "cep"]),
+              tipo: z.enum(["bairro", "cep", "km"]),
               bairro: z.string().trim().min(2).max(80).optional(),
+              km_ate: z.number().gt(0).max(100).optional(),
               apelidos: z.array(z.string().trim().min(2).max(80)).max(10).optional(),
               atendido: z.boolean().optional(),
               cep_inicio: z

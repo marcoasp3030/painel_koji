@@ -3,7 +3,10 @@ import {
   bairroNovo,
   camposDaUnidade,
   doServidor,
+  faixaKmNova,
   faixaNova,
+  faixasKmOrdenadas,
+  lerKm,
   lerValor,
   linhasParaEnvio,
   mascaraCep,
@@ -17,6 +20,7 @@ const vazio = (): EditorTaxas => ({
   freteGratis: "",
   bairros: [],
   faixas: [],
+  kms: [],
 });
 
 test("ida e volta preserva bairro, apelidos, não atendido e faixa", () => {
@@ -93,5 +97,58 @@ describe("problemas", () => {
     expect(problemaNasTaxas({ ...vazio(), faixas: [f] })).toContain("antes do final");
     expect(problemaNasTaxas({ ...vazio(), faixas: [{ ...f, fim: "056" }] })).toContain("8 dígitos");
     expect(problemaNasTaxas({ ...vazio(), freteGratis: "0" })).toContain("maior que zero");
+  });
+});
+
+describe("FRETE-KM: faixas por distância", () => {
+  test("ida e volta ordena por km e envia só as faixas", () => {
+    const e = doServidor({
+      modo: "distancia",
+      taxa_fixa: null,
+      frete_gratis_acima: null,
+      itens: [
+        { tipo: "km", km_ate: 10, taxa: 9, ativo: true },
+        { tipo: "km", km_ate: 2.5, taxa: 5, ativo: true },
+      ],
+    });
+    expect(e.kms.map((k) => [k.ate, k.taxa])).toEqual([
+      ["2,5", "5,00"],
+      ["10", "9,00"],
+    ]);
+    expect(problemaNasTaxas(e)).toBeNull();
+    expect(linhasParaEnvio(e)).toEqual([
+      { tipo: "km", km_ate: 2.5, taxa: 5, ativo: true },
+      { tipo: "km", km_ate: 10, taxa: 9, ativo: true },
+    ]);
+    expect(camposDaUnidade(e).taxa_modo).toBe("distancia");
+    expect(faixasKmOrdenadas(e).at(-1)?.ate).toBe("10");
+  });
+
+  test("distância e taxa inválidas, repetidas ou sem faixa", () => {
+    expect(lerKm("2,5")).toBe(2.5);
+    expect(lerKm("2,55")).toBeNull();
+    expect(lerKm("")).toBe("");
+    const base = { ...vazio(), modo: "distancia" as const };
+    expect(problemaNasTaxas(base)).toContain("ao menos uma faixa de distância");
+    expect(problemaNasTaxas({ ...base, kms: [{ ...faixaKmNova("0"), taxa: "5" }] })).toContain(
+      "0,1 a 100",
+    );
+    expect(problemaNasTaxas({ ...base, kms: [{ ...faixaKmNova("101"), taxa: "5" }] })).toContain(
+      "0,1 a 100",
+    );
+    expect(problemaNasTaxas({ ...base, kms: [faixaKmNova("5")] })).toContain("informe a taxa");
+    expect(
+      problemaNasTaxas({
+        ...base,
+        kms: [
+          { ...faixaKmNova("5"), taxa: "5" },
+          { ...faixaKmNova("5,0"), taxa: "7" },
+        ],
+      }),
+    ).toContain("duas faixas");
+    // Faixa inativa não conta como a faixa obrigatória.
+    expect(
+      problemaNasTaxas({ ...base, kms: [{ ...faixaKmNova("5"), taxa: "5", ativo: false }] }),
+    ).toContain("ao menos uma faixa de distância");
   });
 });
